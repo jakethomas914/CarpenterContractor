@@ -11929,3 +11929,259 @@ describe("Decks gallery title ↔ Decks Florida service blurb dual honesty", () 
     );
   });
 });
+
+describe("eslint js↔playwright globals package-spread intentional asymmetry", () => {
+  test("js spreads browser+commonjs while playwright stays node-only", () => {
+    // js↔tests and playwright↔tests spread duals still pass if js and
+    // playwright are "harmonized" (js collapses to node-only, or playwright
+    // gains browser/commonjs) — classic-script lint then false-positives on
+    // DOM/`module` seams or Playwright config invites browser globals while
+    // each pairwise dual with tests stays green alone. Lock js↔playwright.
+    const eslintSource = fs.readFileSync(
+      path.join(root, "eslint.config.js"),
+      "utf8"
+    );
+
+    function globalsSpreadsForFiles(filesGlob) {
+      const escaped = filesGlob.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const block = eslintSource.match(
+        new RegExp(
+          `files:\\s*\\["${escaped}"\\][\\s\\S]*?globals:\\s*\\{([\\s\\S]*?)\\n\\s*\\}`
+        )
+      )?.[1];
+      expect(block).toBeTruthy();
+      return [...block.matchAll(/\.\.\.globals\.([A-Za-z0-9_]+)/g)].map(
+        (match) => match[1]
+      );
+    }
+
+    const jsSpreads = globalsSpreadsForFiles("js/**/*.js");
+    const pwSpreads = globalsSpreadsForFiles("playwright.config.js");
+
+    expect(jsSpreads).toEqual(["browser", "commonjs"]);
+    expect(jsSpreads).not.toContain("node");
+    expect(jsSpreads).not.toContain("jest");
+
+    expect(pwSpreads).toEqual(["node"]);
+    expect(pwSpreads).not.toContain("browser");
+    expect(pwSpreads).not.toContain("commonjs");
+    expect(pwSpreads).not.toContain("jest");
+
+    expect(jsSpreads).not.toEqual(pwSpreads);
+  });
+});
+
+describe("Playwright retries exact CI ternary dedicated seam", () => {
+  test("retries stays process.env.CI ? 2 : 0 beside inverted CI guards", () => {
+    // reuseExistingServer↔forbidOnly inversion + multi-regex CI hardening still
+    // pass if retries softens to a constant (0 / 2) or a weaker ternary
+    // (CI ? 1 : 0) while those other seams stay green — CI then loses flake
+    // retries or local runs gain unwanted retries. Lock the exact ternary and
+    // ban soft alternatives as a dedicated seam.
+    // Parse source only: requiring @playwright/test under Jest/jsdom throws.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*2\s*:\s*0\b/
+    );
+    expect(configSource).not.toMatch(/retries:\s*0\b/);
+    expect(configSource).not.toMatch(/retries:\s*2\b/);
+    expect(configSource).not.toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*1\s*:\s*0\b/
+    );
+    expect(configSource).not.toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*2\s*:\s*1\b/
+    );
+    expect(configSource).not.toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*3\s*:\s*0\b/
+    );
+    // Neighbor CI inversion duals remain intact so retries cannot drift alone.
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+    expect(configSource).toMatch(
+      /reuseExistingServer:\s*!process\.env\.CI\b/
+    );
+  });
+});
+
+describe("package.json description exact honesty", () => {
+  test("npm description keeps the exact SWFL carpentry + zero-runtime sentence", () => {
+    // Fragment regex duals (SWFL / No runtime / dev-only) still pass if wording
+    // softens into agency/SaaS framing while those tokens survive — tooling
+    // metadata then misstates what the site is while fragment checks stay green.
+    // Lock the full package description string.
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    expect(pkg.description).toBe(
+      "Static marketing website for a Southwest Florida carpentry and general contracting business. No runtime dependencies — the tooling below is dev-only (linting and testing) and does not affect deployment."
+    );
+    expect(pkg.description).not.toMatch(
+      /agency portfolio|SaaS|mobile app|runtime framework|Next\.js|React/i
+    );
+  });
+});
+
+describe("footer license placeholder ↔ JSON-LD omit credential properties dual", () => {
+  test("unfinished Florida License cue coexists with schema omitting license fields", () => {
+    // Footer placeholder + JSON-LD top-level key allowlist still pass
+    // independently if schema invents hasCredential / license / identifier
+    // while the footer keeps [add license number] (or reverse: footer fills a
+    // real number while schema stays credential-free) — chrome vs rich-results
+    // credential honesty then splits. Lock unfinished footer + schema omit.
+    for (const html of [indexHtml, contactHtml]) {
+      const footer = extractFooterBottom(html);
+      expect(footer).toBeTruthy();
+      expect(footer).toContain("Florida License #: [add license number]");
+      expect(footer).not.toMatch(
+        /Florida License\s*#: (?!\[add license number\])\S+/i
+      );
+    }
+
+    const data = JSON.parse(
+      indexHtml.match(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
+      )[1]
+    );
+    expect(data).not.toHaveProperty("hasCredential");
+    expect(data).not.toHaveProperty("license");
+    expect(data).not.toHaveProperty("identifier");
+    expect(data).not.toHaveProperty("taxID");
+    expect(data).not.toHaveProperty("vatID");
+    expect(Object.keys(data)).not.toEqual(
+      expect.arrayContaining(["hasCredential", "license", "identifier"])
+    );
+  });
+});
+
+describe("trust (add credentials) ↔ About no finished-license dual honesty", () => {
+  test("unfinished Licensed & Insured cue coexists with About sole-operator copy", () => {
+    // Isolated trust muted-inline + About sole-operator locks still pass if
+    // About invents a finished license number / "fully licensed GC firm" while
+    // trust keeps (add credentials) (or reverse) — trust-strip vs About
+    // credential honesty then splits while each string stays green alone.
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+
+    const aboutBlock = indexHtml.match(
+      /id="about"[\s\S]*?<div class="about-copy">([\s\S]*?)<\/div>/
+    );
+    expect(aboutBlock).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutBlock[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/sole operator/i);
+    expect(aboutText).toMatch(/no office/i);
+    expect(aboutText).toMatch(/no rotating crew/i);
+    expect(aboutText).not.toMatch(
+      /license\s*#\s*\d|fully licensed GC firm|licensed general contractor firm|CCC\d+/i
+    );
+    expect(aboutText).not.toMatch(/\(add credentials\)|\[add license number\]/i);
+  });
+});
+
+describe("Cabinetry gallery title ↔ Cabinetry service blurb dual honesty", () => {
+  test("Built-In Cabinetry showcase coexists with fit-your-space cabinetry offering", () => {
+    // Gallery title catalog + Cabinetry service blurb locks still pass
+    // independently if the showcase invents commercial millwork / factory
+    // cabinets while the service card keeps built-to-fit shelving (or reverse)
+    // — gallery vs Services honesty then splits on cabinetry scope.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Built-In Cabinetry");
+    expect(galleryTitles).not.toContain("Custom Cabinetry & Built-Ins");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const cabinetry = cards.find((card) =>
+      /Custom Cabinetry & Built-Ins/i.test(card.title)
+    );
+    expect(cabinetry).toBeTruthy();
+    expect(cabinetry.description).toMatch(/Built-in shelving/i);
+    expect(cabinetry.description).toMatch(/fit your space/i);
+    expect(cabinetry.description).toMatch(/cabinetry/i);
+    expect(cabinetry.description).not.toMatch(
+      /factory cabinets only|commercial millwork only|IKEA install only|nationwide cabinetry/i
+    );
+  });
+});
+
+describe("Doors gallery title ↔ Doors service blurb dual honesty", () => {
+  test("Entry Doors & Foyers showcase coexists with interior/exterior door offering", () => {
+    // Gallery title catalog + Doors service blurb locks still pass independently
+    // if the showcase invents commercial storefront doors while the service
+    // card keeps residential interior/exterior installs (or reverse) —
+    // gallery vs Services honesty then splits on door scope.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Entry Doors & Foyers");
+    expect(galleryTitles).not.toContain("Doors & Entryways");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const doors = cards.find((card) => /Doors & Entryways/i.test(card.title));
+    expect(doors).toBeTruthy();
+    expect(doors.description).toMatch(/Interior and exterior door/i);
+    expect(doors.description).toMatch(/entryway upgrades/i);
+    expect(doors.description).toMatch(/first impression/i);
+    expect(doors.description).not.toMatch(
+      /commercial storefront|automatic sliding|fire-rated only|nationwide door/i
+    );
+  });
+});
+
+describe("Kitchen/Bath gallery split ↔ Kitchen & Bath Remodels service dual honesty", () => {
+  test("separate Kitchen and Bathroom showcase tiles coexist with one remodel offering", () => {
+    // Gallery title catalog + Kitchen & Bath service blurb locks still pass
+    // independently if gallery collapses to a single "Kitchen & Bath" tile
+    // while Services invents design-only / cabinets-by-others scope (or reverse:
+    // gallery keeps two remodel tiles while Services drops finish carpentry) —
+    // showcase vs Services remodel honesty then splits.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Kitchen Remodel");
+    expect(galleryTitles).toContain("Bathroom Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const kitchenBath = cards.find((card) =>
+      /Kitchen & Bath Remodels/i.test(card.title)
+    );
+    expect(kitchenBath).toBeTruthy();
+    expect(kitchenBath.description).toMatch(/kitchen and bathroom remodels/i);
+    expect(kitchenBath.description).toMatch(/cabinetry/i);
+    expect(kitchenBath.description).toMatch(/finish carpentry/i);
+    expect(kitchenBath.description).toMatch(/start to finish/i);
+    expect(kitchenBath.description).not.toMatch(
+      /design only|cabinets supplied by others only|no finish carpentry|commercial kitchen only/i
+    );
+    // One combined service card — not split Kitchen-only / Bath-only cards.
+    expect(cards.filter((card) => /Kitchen/i.test(card.title))).toHaveLength(1);
+    expect(cards.filter((card) => /Bath/i.test(card.title))).toHaveLength(1);
+  });
+});
