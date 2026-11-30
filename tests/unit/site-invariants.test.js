@@ -12185,3 +12185,261 @@ describe("Kitchen/Bath gallery split ↔ Kitchen & Bath Remodels service dual ho
     expect(cards.filter((card) => /Bath/i.test(card.title))).toHaveLength(1);
   });
 });
+
+describe("Custom Trim gallery title ↔ Custom Trim service blurb dual honesty", () => {
+  test("same-title Trim showcase coexists with crown-molding finish carpentry offering", () => {
+    // Gallery↔service title asymmetry locks still pass if Custom Trim stays
+    // identical on both sides while the service blurb softens into commercial
+    // millwork-only / factory trim (or gallery invents a short "Trim Work"
+    // title while Services keep crown molding) — same-title Trim honesty then
+    // splits while Decks/Cabinetry/Doors asymmetries stay green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+
+    expect(galleryTitles).toContain("Custom Trim & Millwork");
+    expect(serviceTitles).toContain("Custom Trim & Millwork");
+    expect(galleryTitles.filter((title) => title === "Custom Trim & Millwork")).toHaveLength(
+      1
+    );
+    expect(serviceTitles.filter((title) => title === "Custom Trim & Millwork")).toHaveLength(
+      1
+    );
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const trim = cards.find((card) => /Custom Trim & Millwork/i.test(card.title));
+    expect(trim).toBeTruthy();
+    expect(trim.description).toMatch(/Crown molding/i);
+    expect(trim.description).toMatch(/baseboards/i);
+    expect(trim.description).toMatch(/wainscoting/i);
+    expect(trim.description).toMatch(/finish carpentry/i);
+    expect(trim.description).not.toMatch(
+      /commercial millwork only|factory trim only|IKEA trim only|nationwide millwork/i
+    );
+  });
+});
+
+describe("Repairs gallery absence ↔ Repairs service card dual honesty", () => {
+  test("Repairs stays a Services offering without a gallery showcase tile", () => {
+    // Exact service-card catalog + gallery title catalog still pass independently
+    // if gallery invents a "Repairs" tile while Services drop punch-list / no-job-
+    // too-small copy (or reverse: gallery stays repair-free while Services vanish)
+    // — showcase vs lead-form repair honesty then splits while each catalog alone
+    // stays green.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles.some((title) => /Repair/i.test(title))).toBe(false);
+    expect(galleryTitles).not.toContain("Repairs & Small Renovations");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const repairs = cards.find((card) => /Repairs & Small Renovations/i.test(card.title));
+    expect(repairs).toBeTruthy();
+    expect(repairs.description).toMatch(/General repairs/i);
+    expect(repairs.description).toMatch(/punch-list/i);
+    expect(repairs.description).toMatch(/no job too small/i);
+    expect(repairs.description).not.toMatch(
+      /emergency only|insurance claims only|commercial facilities only|no small jobs/i
+    );
+
+    const optionLabels = collectMatches(
+      contactHtml,
+      /<option\b[^>]*>([\s\S]*?)<\/option>/g
+    ).map((label) => decodeBasicEntities(label).replace(/\s+/g, " ").trim());
+    expect(optionLabels).toContain("Repairs & Small Renovations");
+  });
+});
+
+describe("Playwright fullyParallel exact true dedicated seam", () => {
+  test("fullyParallel stays exact true beside retries and CI inversion duals", () => {
+    // Top-level key allowlist + retries ternary still pass if fullyParallel
+    // softens to false / is dropped while those seams stay green — e2e then
+    // serializes unnecessarily or loses explicit parallel posture. Lock the
+    // exact true literal and ban soft alternatives as a dedicated seam.
+    // Parse source only: requiring @playwright/test under Jest/jsdom throws.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(
+      /fullyParallel:\s*!process\.env\.CI\b/
+    );
+    expect(configSource).not.toMatch(
+      /fullyParallel:\s*process\.env\.CI\s*\?/
+    );
+    // Neighbor CI seams remain intact so fullyParallel cannot drift alone.
+    expect(configSource).toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*2\s*:\s*0\b/
+    );
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+  });
+});
+
+describe("Playwright testDir exact e2e path dedicated seam", () => {
+  test("testDir stays exactly ./tests/e2e beside project and webServer duals", () => {
+    // Projects catalog + webServer readiness duals still pass if testDir drifts
+    // to tests/, tests/unit, or an absolute path while those seams stay green —
+    // Playwright then discovers the wrong suite or silently skips e2e. Lock the
+    // exact relative path as a dedicated seam.
+    // Parse source only: requiring @playwright/test under Jest/jsdom throws.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/testDir:\s*["']\.\/tests\/e2e["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']tests\/e2e["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests\/unit["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests\/integration["']/);
+    expect(fs.existsSync(path.join(root, "tests", "e2e"))).toBe(true);
+  });
+});
+
+describe("meta additions ↔ no Additions service-card dual honesty", () => {
+  test("SERP additions catalog coexists without a dedicated Additions service card", () => {
+    // Exact meta description + exact service-card title catalog still pass
+    // independently if Services invent a standalone "Additions" card while meta
+    // drops additions (or reverse: meta keeps additions while Services add an
+    // Additions card that the lead-form never triages) — SERP vs Services
+    // additions honesty then splits while each catalog alone stays green.
+    const metaDesc = decodeBasicEntities(
+      indexHtml.match(/name="description"\s+content="([^"]+)"/)[1]
+    );
+    expect(metaDesc).toMatch(/additions/);
+    expect(metaDesc).toMatch(/repairs/);
+    expect(metaDesc).toMatch(/kitchen & bath remodels/i);
+
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles.some((title) => /^Additions$/i.test(title))).toBe(false);
+    expect(serviceTitles.some((title) => /Home Additions|Room Additions/i.test(title))).toBe(
+      false
+    );
+    expect(serviceTitles).toContain("Kitchen & Bath Remodels");
+    expect(serviceTitles).toContain("Repairs & Small Renovations");
+
+    const optionLabels = collectMatches(
+      contactHtml,
+      /<option\b[^>]*>([\s\S]*?)<\/option>/g
+    ).map((label) => decodeBasicEntities(label).replace(/\s+/g, " ").trim());
+    expect(optionLabels.some((label) => /^Additions$/i.test(label))).toBe(false);
+    expect(optionLabels).toContain("Kitchen & Bath Remodels");
+    expect(optionLabels).toContain("Repairs & Small Renovations");
+  });
+});
+
+describe("JSON-LD address nested key allowlist seam", () => {
+  test("address keeps exactly @type + addressRegion + addressCountry keys", () => {
+    // Exact address object equality still passes if rewritten as objectContaining
+    // / partial not.toHaveProperty checks that miss a new key — rich results then
+    // publish street/locality sprawl while known FL/US values stay green. Lock
+    // the nested key allowlist via Object.keys as a dedicated seam.
+    const address = JSON.parse(
+      indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+    ).address;
+    expect(Object.keys(address).sort()).toEqual([
+      "@type",
+      "addressCountry",
+      "addressRegion",
+    ]);
+    expect(address["@type"]).toBe("PostalAddress");
+    expect(address.addressRegion).toBe("FL");
+    expect(address.addressCountry).toBe("US");
+    expect(address).not.toHaveProperty("streetAddress");
+    expect(address).not.toHaveProperty("addressLocality");
+    expect(address).not.toHaveProperty("postalCode");
+    expect(address).not.toHaveProperty("addressCounty");
+    expect(address).not.toHaveProperty("postOfficeBoxNumber");
+  });
+});
+
+describe("Kitchen/Bath gallery short titles ↔ Kitchen & Bath full title asymmetry", () => {
+  test("Kitchen Remodel and Bathroom Remodel stay short while Services keep the full title", () => {
+    // Kitchen/Bath split dual + Decks/Cabinetry/Doors asymmetry catalog still
+    // pass if remodel gallery titles are "harmonized" onto "Kitchen & Bath
+    // Remodels" (or Services shrink to "Kitchen Remodel") while those other
+    // seams stay green — showcase vs lead-form remodel wording then collapses.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+
+    const remodelAsymmetries = {
+      "Kitchen Remodel": "Kitchen & Bath Remodels",
+      "Bathroom Remodel": "Kitchen & Bath Remodels",
+    };
+
+    for (const [galleryTitle, serviceTitle] of Object.entries(remodelAsymmetries)) {
+      expect(galleryTitles).toContain(galleryTitle);
+      expect(serviceTitles).toContain(serviceTitle);
+      expect(galleryTitle).not.toBe(serviceTitle);
+      expect(galleryTitles).not.toContain(serviceTitle);
+      expect(serviceTitles).not.toContain(galleryTitle);
+    }
+
+    expect(serviceTitles.filter((title) => title === "Kitchen & Bath Remodels")).toHaveLength(
+      1
+    );
+  });
+});
+
+describe("hero quote single-door↔full-remodel ↔ Doors + Kitchen/Bath dual honesty", () => {
+  test("hero scope quote coexists with Doors and Kitchen & Bath service offerings", () => {
+    // Exact hero quote + isolated Doors/Kitchen-Bath blurb locks still pass if
+    // the quote softens to "consulting only" while Services keep door installs
+    // and remodels (or reverse) — first-viewport scope honesty then splits from
+    // the Services catalog while each string stays green alone.
+    expect(indexHtml).toMatch(
+      /I treat every home like it's my own — same attention to detail whether it's a\s+single door or a full remodel\./
+    );
+    expect(indexHtml).not.toMatch(
+      /consulting only|design only|no remodels|doors by others only/i
+    );
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const doors = cards.find((card) => /Doors & Entryways/i.test(card.title));
+    const kitchenBath = cards.find((card) => /Kitchen & Bath Remodels/i.test(card.title));
+    expect(doors).toBeTruthy();
+    expect(kitchenBath).toBeTruthy();
+    expect(doors.description).toMatch(/Interior and exterior door/i);
+    expect(kitchenBath.description).toMatch(/kitchen and bathroom remodels/i);
+    expect(doors.description).not.toMatch(/consulting only|design only/i);
+    expect(kitchenBath.description).not.toMatch(/consulting only|design only/i);
+  });
+});
