@@ -12443,3 +12443,275 @@ describe("hero quote single-door↔full-remodel ↔ Doors + Kitchen/Bath dual ho
     expect(kitchenBath.description).not.toMatch(/consulting only|design only/i);
   });
 });
+
+describe("Prompt Reliable Scheduling ↔ Sunday Closed dual honesty", () => {
+  test("trust Prompt claim coexists with exact Sunday Closed hours without 24/7", () => {
+    // Prompt↔Call-or-text dual + exact hours-row catalog still pass if Prompt
+    // invents Sunday / emergency coverage while Sunday stays Closed (or reverse)
+    // — scheduling honesty then overclaims while isolated trust/hours locks
+    // stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /24\s*\/?\s*7|Sunday open|emergency|always on|round[- ]the[- ]clock/i.test(
+          claim
+        )
+      )
+    ).toBe(false);
+
+    const hoursRows = [
+      ...contactHtml.matchAll(
+        /class="hours-row"[^>]*>\s*<span>([\s\S]*?)<\/span>\s*<span>([\s\S]*?)<\/span>/g
+      ),
+    ].map((match) => ({
+      day: decodeBasicEntities(match[1].replace(/\s+/g, " ").trim()),
+      hours: decodeBasicEntities(match[2].replace(/\s+/g, " ").trim()),
+    }));
+    expect(hoursRows).toContainEqual({ day: "Sunday", hours: "Closed" });
+    expect(hoursRows.some((row) => /Sunday/i.test(row.day) && /Open|24/i.test(row.hours))).toBe(
+      false
+    );
+
+    const combined = `${trustClaims.join(" ")} ${hoursRows
+      .map((row) => `${row.day} ${row.hours}`)
+      .join(" ")}`;
+    expect(combined).not.toMatch(/24\s*\/?\s*7|emergency dispatch|always open Sunday/i);
+  });
+});
+
+describe("About fewer-projects ↔ services no-volume dual honesty", () => {
+  test("About capacity/volume honesty coexists with services anti-crew lede", () => {
+    // Hero One Job↔fewer-projects + services↔sole-operator duals still pass if
+    // About invents high-volume capacity while Services keeps anti-crew wording
+    // (or reverse) — catalog vs About then disagree on scale while each string
+    // stays green alone.
+    const aboutBlock = indexHtml.match(
+      /id="about"[\s\S]*?class="about-copy">([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutBlock).toBeTruthy();
+    const aboutCopy = decodeBasicEntities(aboutBlock[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutCopy).toMatch(/fewer projects at a time/i);
+    expect(aboutCopy).toMatch(/rather than\s+volume/i);
+    expect(aboutCopy).not.toMatch(/high volume|unlimited projects|as many jobs/i);
+
+    const servicesBlock = indexHtml.match(
+      /id="services"[\s\S]*?class="section-heading center">([\s\S]*?)<div class="services-grid"/
+    );
+    expect(servicesBlock).toBeTruthy();
+    const servicesLede = decodeBasicEntities(
+      servicesBlock[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(servicesLede).toMatch(/without the overhead of a big crew/);
+    expect(servicesLede).not.toMatch(/high volume|fully staffed|our crews/i);
+
+    const combined = `${aboutCopy} ${servicesLede}`;
+    expect(combined).not.toMatch(/high volume|unlimited projects|fully staffed/i);
+  });
+});
+
+describe("Playwright use.trace retain-on-failure dedicated seam", () => {
+  test("top-level use.trace stays exact retain-on-failure beside baseURL", () => {
+    // Top-level use value dual + retries/fullyParallel seams still pass if
+    // trace softens to on-first-retry / on / off while baseURL stays :4173 —
+    // failed CI runs then drop traces (or always-on traces bloat artifacts)
+    // while the bundled use object key presence stays green. Lock trace as a
+    // dedicated seam. Parse source only (Jest/jsdom cannot require Playwright).
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    const useBlock = configSource.match(/\n\s*use:\s*\{([\s\S]*?)\n\s*\},/);
+    expect(useBlock).toBeTruthy();
+    expect(useBlock[1]).toMatch(/trace:\s*["']retain-on-failure["']/);
+    expect(useBlock[1]).not.toMatch(/trace:\s*["']on-first-retry["']/);
+    expect(useBlock[1]).not.toMatch(/trace:\s*["']on["']/);
+    expect(useBlock[1]).not.toMatch(/trace:\s*["']off["']/);
+    expect(useBlock[1]).toMatch(/baseURL:\s*["']http:\/\/127\.0\.0\.1:4173["']/);
+  });
+});
+
+describe("Bathroom Remodel gallery ↔ Kitchen & Bath service blurb dual honesty", () => {
+  test("Bathroom Remodel showcase coexists with kitchen-and-bathroom remodel offering", () => {
+    // Kitchen/Bath short-title asymmetry + Kitchen/Bath split dual still pass if
+    // the Bathroom showcase invents finished photos / drops while Services keep
+    // bathroom remodel copy (or reverse) — bath honesty then splits across
+    // gallery vs Services while each surface stays green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Bathroom Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    const bathroomTile = [
+      ...indexHtml.matchAll(
+        /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ]
+      .map((match) => ({
+        title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+        caption: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+      }))
+      .find((tile) => tile.title === "Bathroom Remodel");
+    expect(bathroomTile).toBeTruthy();
+    expect(bathroomTile.caption).toBe("Photos coming soon");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const kitchenBath = cards.find((card) =>
+      /Kitchen & Bath Remodels/i.test(card.title)
+    );
+    expect(kitchenBath).toBeTruthy();
+    expect(kitchenBath.description).toMatch(/kitchen and bathroom remodels/i);
+    expect(kitchenBath.description).not.toMatch(/kitchen only|bath by others/i);
+  });
+});
+
+describe("value-list Careful hands-on ↔ services lede hands-on craftsmanship dual", () => {
+  test("About Careful hands-on bullet coexists with services hands-on craftsmanship lede", () => {
+    // hero Built by Hand↔About hands-on + exact value-list catalog still pass if
+    // Services invent crew-scale production while the Careful bullet stays
+    // personal (or reverse) — craftsmanship honesty then splits across About
+    // vs Services while each string stays green alone.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.body).toMatch(/done personally, not delegated/i);
+    expect(careful.body).not.toMatch(/delegated to|our crews|production line/i);
+
+    const servicesBlock = indexHtml.match(
+      /id="services"[\s\S]*?class="section-heading center">([\s\S]*?)<div class="services-grid"/
+    );
+    expect(servicesBlock).toBeTruthy();
+    const servicesLede = decodeBasicEntities(
+      servicesBlock[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(servicesLede).toMatch(/hands-on craftsmanship/i);
+    expect(servicesLede).toMatch(/without the overhead of a big crew/);
+    expect(servicesLede).not.toMatch(/our crews|fully staffed|production line/i);
+  });
+});
+
+describe("value-list clean job site ↔ SAMPLE spotless testimonial dual honesty", () => {
+  test("Respect clean-job-site bullet coexists with SAMPLE spotless job-site quote", () => {
+    // Clear pricing↔free-quote dual + SAMPLE↔Photos dual still pass if the
+    // spotless SAMPLE quote is launch-finished while Respect stays a soft
+    // promise (or reverse) — job-site cleanliness honesty then invents finished
+    // social proof beside unfinished About chrome while each catalog stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(respect).toBeTruthy();
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+
+    const quotes = collectMatches(
+      indexHtml,
+      /class="testimonial-card"[^>]*>[\s\S]*?<p>\s*"([^"]+)"/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(quotes.some((quote) => /job site was spotless/i.test(quote))).toBe(true);
+    expect(
+      quotes
+        .filter((quote) => /job site was spotless/i.test(quote))
+        .every((quote) =>
+          /Placeholder testimonial — replace with a real client quote/i.test(quote)
+        )
+    ).toBe(true);
+
+    const badges = collectMatches(
+      indexHtml,
+      /class="sample-badge"[^>]*>\s*([^<]+?)\s*</g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(badges).toEqual(["Sample", "Sample", "Sample"]);
+  });
+});
+
+describe("Playwright workers absence dedicated seam", () => {
+  test("config omits top-level workers beside fullyParallel true", () => {
+    // fullyParallel dedicated seam + top-level key allowlist still pass if a
+    // workers: 1 / workers: CI ternary appears while fullyParallel stays true —
+    // parallel e2e then serializes (or oversubscribes) while those other seams
+    // stay green. Ban workers as a dedicated seam. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/^\s{2}workers\s*:/m);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*1\b/);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*!!process\.env\.CI\b/);
+  });
+});
+
+describe("eslint tests↔playwright ecmaVersion equality dedicated seam", () => {
+  test("tests and playwright blocks stay ecmaVersion 2022 together", () => {
+    // js↔tests and js↔playwright ecmaVersion asymmetries still pass if tests
+    // drop to 2019 while playwright stays 2022 (or reverse) — lint then
+    // rejects modern test syntax or playwright config syntax while the js
+    // asymmetry locks stay green. Lock tests↔playwright equality as a seam.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    const pwBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("playwright.config.js"))
+    );
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    expect(testsBlock).toBeTruthy();
+    expect(pwBlock).toBeTruthy();
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock.languageOptions.ecmaVersion).toBe(2022);
+    expect(pwBlock.languageOptions.ecmaVersion).toBe(2022);
+    expect(testsBlock.languageOptions.ecmaVersion).toBe(
+      pwBlock.languageOptions.ecmaVersion
+    );
+    expect(jsBlock.languageOptions.ecmaVersion).toBe(2019);
+    expect(jsBlock.languageOptions.ecmaVersion).not.toBe(
+      testsBlock.languageOptions.ecmaVersion
+    );
+  });
+});
