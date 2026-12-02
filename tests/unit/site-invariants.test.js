@@ -12715,3 +12715,289 @@ describe("eslint tests↔playwright ecmaVersion equality dedicated seam", () => 
     );
   });
 });
+
+describe("Kitchen Remodel gallery ↔ Kitchen & Bath service blurb dual honesty", () => {
+  test("Kitchen Remodel showcase coexists with kitchen-and-bathroom remodel offering", () => {
+    // Bathroom gallery↔blurb + Kitchen/Bath short-title asymmetry still pass if
+    // the Kitchen showcase invents finished photos / drops while Services keep
+    // kitchen remodel copy (or reverse) — kitchen honesty then splits across
+    // gallery vs Services while each surface stays green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Kitchen Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    const kitchenTile = [
+      ...indexHtml.matchAll(
+        /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ]
+      .map((match) => ({
+        title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+        caption: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+      }))
+      .find((tile) => tile.title === "Kitchen Remodel");
+    expect(kitchenTile).toBeTruthy();
+    expect(kitchenTile.caption).toBe("Photos coming soon");
+
+    const cards = [
+      ...indexHtml.matchAll(
+        /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      description: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const kitchenBath = cards.find((card) =>
+      /Kitchen & Bath Remodels/i.test(card.title)
+    );
+    expect(kitchenBath).toBeTruthy();
+    expect(kitchenBath.description).toMatch(/kitchen and bathroom remodels/i);
+    expect(kitchenBath.description).toMatch(/cabinetry/i);
+    expect(kitchenBath.description).not.toMatch(/bathroom only|kitchen by others/i);
+  });
+});
+
+describe("Prompt Reliable Scheduling ↔ Saturday By appointment dual honesty", () => {
+  test("trust Prompt claim coexists with exact Saturday By appointment without 24/7", () => {
+    // Prompt↔Sunday Closed + exact hours-row catalog still pass if Prompt invents
+    // walk-in Saturday / always-open weekend coverage while Saturday stays
+    // appointment-only (or reverse) — weekend scheduling honesty then overclaims
+    // while each catalog alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /24\s*\/?\s*7|walk[- ]?ins welcome Saturday|always open Saturday/i.test(claim)
+      )
+    ).toBe(false);
+
+    const hoursRows = [
+      ...contactHtml.matchAll(
+        /class="hours-row"[^>]*>\s*<span>([\s\S]*?)<\/span>\s*<span>([\s\S]*?)<\/span>/g
+      ),
+    ].map((match) => ({
+      day: decodeBasicEntities(match[1].replace(/\s+/g, " ").trim()),
+      hours: decodeBasicEntities(match[2].replace(/\s+/g, " ").trim()),
+    }));
+    expect(hoursRows).toContainEqual({ day: "Saturday", hours: "By appointment" });
+    expect(
+      hoursRows.some(
+        (row) => /Saturday/i.test(row.day) && /Open|7:00|24|walk[- ]?in/i.test(row.hours)
+      )
+    ).toBe(false);
+
+    const combined = `${trustClaims.join(" ")} ${hoursRows
+      .map((row) => `${row.day} ${row.hours}`)
+      .join(" ")}`;
+    expect(combined).not.toMatch(
+      /24\s*\/?\s*7|walk[- ]?ins welcome Saturday|always open Saturday/i
+    );
+  });
+});
+
+describe("Prompt Reliable Scheduling ↔ Monday–Friday weekday hours dual honesty", () => {
+  test("trust Prompt claim coexists with exact weekday 7–5 hours without 24/7", () => {
+    // Prompt↔Sunday / Prompt↔Saturday duals + exact hours catalog still pass if
+    // Prompt invents 24/7 weekday coverage while Monday–Friday stays 7:00 AM –
+    // 5:00 PM (or reverse) — weekday scheduling honesty then overclaims while
+    // weekend duals stay green alone.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /24\s*\/?\s*7|around the clock|always available weekdays/i.test(claim)
+      )
+    ).toBe(false);
+
+    const hoursRows = [
+      ...contactHtml.matchAll(
+        /class="hours-row"[^>]*>\s*<span>([\s\S]*?)<\/span>\s*<span>([\s\S]*?)<\/span>/g
+      ),
+    ].map((match) => ({
+      day: decodeBasicEntities(match[1].replace(/\s+/g, " ").trim()),
+      hours: decodeBasicEntities(match[2].replace(/\s+/g, " ").trim()),
+    }));
+    expect(hoursRows).toContainEqual({
+      day: "Monday – Friday",
+      hours: "7:00 AM – 5:00 PM",
+    });
+    expect(
+      hoursRows.some(
+        (row) =>
+          /Monday/i.test(row.day) && /24\s*\/?\s*7|Open 24|anytime/i.test(row.hours)
+      )
+    ).toBe(false);
+
+    const combined = `${trustClaims.join(" ")} ${hoursRows
+      .map((row) => `${row.day} ${row.hours}`)
+      .join(" ")}`;
+    expect(combined).not.toMatch(/24\s*\/?\s*7|around the clock weekdays/i);
+  });
+});
+
+describe("eslint tests↔playwright sourceType equality dedicated seam", () => {
+  test("tests and playwright blocks stay sourceType commonjs together", () => {
+    // js↔tests and js↔playwright sourceType asymmetries still pass if tests
+    // flip to script while playwright stays commonjs (or reverse) — Jest
+    // fixtures or Playwright config then lose Node module semantics while the
+    // js asymmetry locks stay green. Lock tests↔playwright equality as a seam.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    const pwBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("playwright.config.js"))
+    );
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    expect(testsBlock).toBeTruthy();
+    expect(pwBlock).toBeTruthy();
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock.languageOptions.sourceType).toBe("commonjs");
+    expect(pwBlock.languageOptions.sourceType).toBe("commonjs");
+    expect(testsBlock.languageOptions.sourceType).toBe(
+      pwBlock.languageOptions.sourceType
+    );
+    expect(jsBlock.languageOptions.sourceType).toBe("script");
+    expect(jsBlock.languageOptions.sourceType).not.toBe(
+      testsBlock.languageOptions.sourceType
+    );
+  });
+});
+
+describe("Playwright reuseExistingServer dedicated seam", () => {
+  test("reuseExistingServer stays exact !process.env.CI beside forbidOnly inversion", () => {
+    // reuseExistingServer↔forbidOnly inversion dual still passes if
+    // reuseExistingServer softens to true / !!CI / bare !CI variants while
+    // forbidOnly stays !!CI — local e2e then reuses stale servers in CI (or
+    // refuses reuse locally) while the paired inversion presence stays green.
+    // Lock reuseExistingServer as a dedicated seam. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    const webServerBlock = configSource.match(
+      /\n\s*webServer:\s*\{([\s\S]*?)\n\s*\},/
+    );
+    expect(webServerBlock).toBeTruthy();
+    expect(webServerBlock[1]).toMatch(
+      /reuseExistingServer:\s*!process\.env\.CI\b/
+    );
+    expect(webServerBlock[1]).not.toMatch(
+      /reuseExistingServer:\s*!!process\.env\.CI\b/
+    );
+    expect(webServerBlock[1]).not.toMatch(/reuseExistingServer:\s*true\b/);
+    expect(webServerBlock[1]).not.toMatch(/reuseExistingServer:\s*false\b/);
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+  });
+});
+
+describe("Playwright forbidOnly dedicated seam", () => {
+  test("forbidOnly stays exact !!process.env.CI beside reuseExistingServer inversion", () => {
+    // reuseExistingServer↔forbidOnly inversion dual still passes if forbidOnly
+    // softens to false / !CI / bare process.env.CI while reuseExistingServer
+    // stays !CI — .only can ship on CI (or local runs forbid .only unexpectedly)
+    // while the paired inversion presence stays green. Lock forbidOnly as a
+    // dedicated seam. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*false\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*true\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*process\.env\.CI\s*\?/);
+    expect(configSource).toMatch(
+      /reuseExistingServer:\s*!process\.env\.CI\b/
+    );
+  });
+});
+
+describe("Decks gallery Outdoor Living ↔ option value Outdoor Structures asymmetry", () => {
+  test("gallery short title stays distinct from lead-form Decks option value", () => {
+    // Gallery↔service Decks asymmetry + option value↔label Decks pair still pass
+    // if gallery is "harmonized" onto the mailto option value ("Decks & Outdoor
+    // Structures") while the service card keeps the longer Framing label (or
+    // reverse) — showcase vs lead-form Decks wording then collapses across the
+    // three intentional names while each pairwise lock alone stays green.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Decks & Outdoor Living");
+    expect(galleryTitles).not.toContain("Decks & Outdoor Structures");
+    expect(galleryTitles).not.toContain("Decks, Framing & Outdoor Structures");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const decksOption = optionPairs.find((pair) =>
+      /Decks & Outdoor Structures/i.test(pair.value)
+    );
+    expect(decksOption).toBeTruthy();
+    expect(decksOption.value).toBe("Decks & Outdoor Structures");
+    expect(decksOption.label).toBe("Decks, Framing & Outdoor Structures");
+    expect(decksOption.value).not.toBe("Decks & Outdoor Living");
+    expect(decksOption.label).not.toBe("Decks & Outdoor Living");
+  });
+});
+
+describe("value-list Direct communication ↔ Call-or-text anytime dual honesty", () => {
+  test("About no-middlemen bullet coexists with contact Call-or-text anytime cue", () => {
+    // Direct↔contact page-hero dual + Call-or-text anytime locks still pass if
+    // About invents account-manager intake while the phone small-print keeps
+    // "Call or text anytime" (or reverse) — owner-reachability then splits
+    // across About trust bullets vs the contact phone cue while each alone
+    // stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) => /Direct communication/i.test(item.title));
+    expect(direct).toBeTruthy();
+    expect(direct.body).toMatch(/You work with Greg personally/);
+    expect(direct.body).toMatch(/no middlemen, no runaround/);
+    expect(direct.body).not.toMatch(/account manager|intake team|dispatch desk/i);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    expect(contactHtml).not.toMatch(
+      /leave a message with our receptionist|our dispatch team/i
+    );
+
+    const combined = `${direct.title} ${direct.body} Call or text anytime`;
+    expect(combined).not.toMatch(/account manager|intake team|dispatch desk/i);
+  });
+});
