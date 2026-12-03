@@ -13001,3 +13001,251 @@ describe("value-list Direct communication ↔ Call-or-text anytime dual honesty"
     expect(combined).not.toMatch(/account manager|intake team|dispatch desk/i);
   });
 });
+
+describe("Prefer to talk form-note ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("phone-first Prefer to talk invite coexists with Prompt scheduling trust claim", () => {
+    // Exact Prefer to talk invite + Prompt↔hours duals still pass if form-note
+    // invents email-only / ticket-queue intake while Prompt keeps reliable
+    // scheduling (or reverse: Prompt invents phone-banned scheduling while
+    // Prefer to talk stays call-or-text) — phone-first conversion vs trust
+    // scheduling then splits while each catalog alone stays green.
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot/i);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /no phone calls|email only scheduling|ticket queue only/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${noteText} ${trustClaims.join(" ")}`;
+    expect(combined).not.toMatch(
+      /email only|open a support ticket|chatbot|no phone calls|ticket queue only/i
+    );
+  });
+});
+
+describe("Entry Doors gallery ↔ Doors option value asymmetry", () => {
+  test("gallery Foyers title stays distinct from lead-form Doors option value", () => {
+    // Doors gallery↔service blurb dual + family crosswalk still pass if gallery
+    // is "harmonized" onto the mailto option value ("Doors & Entryways") while
+    // the service card keeps residential door copy (or reverse) — showcase vs
+    // lead-form Doors wording then collapses while blurb/family locks stay green.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Entry Doors & Foyers");
+    expect(galleryTitles).not.toContain("Doors & Entryways");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const doorsOption = optionPairs.find((pair) =>
+      /Doors & Entryways/i.test(pair.value)
+    );
+    expect(doorsOption).toBeTruthy();
+    expect(doorsOption.value).toBe("Doors & Entryways");
+    expect(doorsOption.label).toBe("Doors & Entryways");
+    expect(doorsOption.value).not.toBe("Entry Doors & Foyers");
+    expect(doorsOption.label).not.toBe("Entry Doors & Foyers");
+  });
+});
+
+describe("Built-In Cabinetry gallery ↔ Cabinetry option value asymmetry", () => {
+  test("gallery Built-In title stays distinct from lead-form Cabinetry option value", () => {
+    // Cabinetry gallery↔service blurb dual + family crosswalk still pass if
+    // gallery is "harmonized" onto the mailto option value ("Custom Cabinetry &
+    // Built-Ins") while Services keep fit-your-space shelving (or reverse) —
+    // showcase vs lead-form cabinetry wording then collapses while blurb/family
+    // locks stay green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Built-In Cabinetry");
+    expect(galleryTitles).not.toContain("Custom Cabinetry & Built-Ins");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const cabinetryOption = optionPairs.find((pair) =>
+      /Custom Cabinetry & Built-Ins/i.test(pair.value)
+    );
+    expect(cabinetryOption).toBeTruthy();
+    expect(cabinetryOption.value).toBe("Custom Cabinetry & Built-Ins");
+    expect(cabinetryOption.label).toBe("Custom Cabinetry & Built-Ins");
+    expect(cabinetryOption.value).not.toBe("Built-In Cabinetry");
+    expect(cabinetryOption.label).not.toBe("Built-In Cabinetry");
+  });
+});
+
+describe("Kitchen Remodel gallery ↔ Kitchen & Bath option value asymmetry", () => {
+  test("Kitchen Remodel showcase title stays distinct from lead-form remodel option", () => {
+    // Kitchen Remodel↔service blurb dual + Kitchen/Bath short-title asymmetry
+    // still pass if gallery is "harmonized" onto the mailto option value
+    // ("Kitchen & Bath Remodels") while Services keep the combined remodel card
+    // (or reverse) — kitchen showcase vs lead-form wording then collapses while
+    // blurb/title locks stay green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Kitchen Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const remodelOption = optionPairs.find((pair) =>
+      /Kitchen & Bath Remodels/i.test(pair.value)
+    );
+    expect(remodelOption).toBeTruthy();
+    expect(remodelOption.value).toBe("Kitchen & Bath Remodels");
+    expect(remodelOption.label).toBe("Kitchen & Bath Remodels");
+    expect(remodelOption.value).not.toBe("Kitchen Remodel");
+    expect(remodelOption.label).not.toBe("Kitchen Remodel");
+  });
+});
+
+describe("Bathroom Remodel gallery ↔ Kitchen & Bath option value asymmetry", () => {
+  test("Bathroom Remodel showcase title stays distinct from lead-form remodel option", () => {
+    // Bathroom Remodel↔service blurb dual + Kitchen Remodel↔option asymmetry
+    // still pass if Bathroom gallery is "harmonized" onto "Kitchen & Bath
+    // Remodels" while Kitchen keeps its short title (or reverse) — bath
+    // showcase vs lead-form wording then collapses while kitchen-side locks
+    // stay green alone.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Bathroom Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+    expect(galleryTitles).toContain("Kitchen Remodel");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const remodelOption = optionPairs.find((pair) =>
+      /Kitchen & Bath Remodels/i.test(pair.value)
+    );
+    expect(remodelOption).toBeTruthy();
+    expect(remodelOption.value).toBe("Kitchen & Bath Remodels");
+    expect(remodelOption.label).toBe("Kitchen & Bath Remodels");
+    expect(remodelOption.value).not.toBe("Bathroom Remodel");
+    expect(remodelOption.label).not.toBe("Bathroom Remodel");
+  });
+});
+
+describe("Not sure yet option ↔ no matching service-card dual honesty", () => {
+  test("uncertain-lead option stays selectable without inventing a Not sure service", () => {
+    // Option value catalog + service-card title catalog still pass if "Not sure
+    // yet" is dropped from the lead form while Services invent a matching
+    // "Not sure yet" card (or reverse: option stays while a fake service card
+    // appears) — uncertain-lead capture then invents a catalog offering or
+    // loses the escape hatch while each list alone stays green.
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const notSure = optionPairs.find((pair) => /Not sure yet/i.test(pair.value));
+    expect(notSure).toBeTruthy();
+    expect(notSure.value).toBe("Not sure yet");
+    expect(notSure.label).toBe("Not sure yet");
+
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).not.toContain("Not sure yet");
+    expect(serviceTitles.some((title) => /not sure|undecided|tbd/i.test(title))).toBe(
+      false
+    );
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).not.toContain("Not sure yet");
+  });
+});
+
+describe("Prefer to talk form-note ↔ contact hero one-business-day dual honesty", () => {
+  test("immediate phone Prefer to talk coexists with form reply SLA without instant-email claims", () => {
+    // Exact Prefer to talk invite + contact hero lede locks still pass if
+    // form-note invents "email reply in minutes" while the hero keeps "usually
+    // within one business day" (or reverse: Prefer to talk drops phone while
+    // hero invents instant email) — phone-first immediacy vs form SLA honesty
+    // then splits while each surface alone stays green.
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toMatch(/Prefer to talk it through first\?/i);
+    expect(noteText).toMatch(/Call or text/);
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/instant email|reply in minutes|guaranteed same.hour/i);
+
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1])
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(/instant email|guaranteed same.hour reply|reply in minutes/i);
+
+    const combined = `${noteText} ${heroLede}`;
+    expect(combined).not.toMatch(
+      /instant email|guaranteed same.hour|reply in minutes|email only/i
+    );
+  });
+});
