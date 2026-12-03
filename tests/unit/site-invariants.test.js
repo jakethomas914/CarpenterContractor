@@ -13249,3 +13249,36 @@ describe("Prefer to talk form-note ↔ contact hero one-business-day dual honest
     );
   });
 });
+
+describe("Custom Trim gallery ↔ option value same-title equality dual", () => {
+  test("Trim showcase title stays identical to lead-form Trim option value", () => {
+    // Decks/Doors/Cabinetry/Kitchen/Bath gallery↔option asymmetries still pass if
+    // Custom Trim is shortened on the gallery while the mailto option keeps
+    // "Custom Trim & Millwork" (or reverse) — the intentional same-title Trim
+    // family then drifts while asymmetry locks for other families stay green.
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Custom Trim & Millwork");
+    expect(galleryTitles).not.toContain("Trim Work");
+    expect(galleryTitles).not.toContain("Millwork Only");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const trimOption = optionPairs.find((pair) =>
+      /Custom Trim & Millwork/i.test(pair.value)
+    );
+    expect(trimOption).toBeTruthy();
+    expect(trimOption.value).toBe("Custom Trim & Millwork");
+    expect(trimOption.label).toBe("Custom Trim & Millwork");
+    expect(trimOption.value).toBe(trimOption.label);
+    expect(galleryTitles).toContain(trimOption.value);
+  });
+});
