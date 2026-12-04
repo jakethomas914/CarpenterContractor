@@ -13282,3 +13282,318 @@ describe("Custom Trim gallery ↔ option value same-title equality dual", () => 
     expect(galleryTitles).toContain(trimOption.value);
   });
 });
+
+describe("Repairs option ↔ gallery absence dedicated dual honesty", () => {
+  test("Repairs mailto option stays selectable without inventing a gallery tile", () => {
+    // Repairs gallery absence ↔ service-card dual still passes if the lead-form
+    // drops "Repairs & Small Renovations" while gallery stays repair-free (or
+    // reverse: option stays while gallery invents a Repairs showcase) — punch-
+    // list lead capture then loses its escape hatch or invents unfinished
+    // repair photography while the service-card dual alone stays green.
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const repairsOption = optionPairs.find((pair) =>
+      /Repairs & Small Renovations/i.test(pair.value)
+    );
+    expect(repairsOption).toBeTruthy();
+    expect(repairsOption.value).toBe("Repairs & Small Renovations");
+    expect(repairsOption.label).toBe("Repairs & Small Renovations");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles.some((title) => /Repair/i.test(title))).toBe(false);
+    expect(galleryTitles).not.toContain("Repairs & Small Renovations");
+    expect(galleryTitles).not.toContain(repairsOption.value);
+  });
+});
+
+describe("Prefer to talk form-note ↔ value-list Direct communication dual honesty", () => {
+  test("phone-first Prefer to talk invite coexists with About Direct no-middlemen claim", () => {
+    // Exact Prefer to talk invite + Direct↔Call-or-text / Direct↔page-hero duals
+    // still pass if form-note invents email-only / ticket-queue intake while
+    // About keeps "You work with Greg personally" (or reverse: Prefer stays
+    // call-or-text while Direct invents account-manager intake) — phone-first
+    // conversion vs owner-direct About then splits while each surface alone
+    // stays green.
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot|account manager/i);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) => /Direct communication/i.test(item.title));
+    expect(direct).toBeTruthy();
+    expect(direct.body).toMatch(/You work with Greg personally/);
+    expect(direct.body).toMatch(/no middlemen, no runaround/);
+    expect(direct.body).not.toMatch(/account manager|intake team|dispatch desk|email only/i);
+
+    const combined = `${noteText} ${direct.title} ${direct.body}`;
+    expect(combined).not.toMatch(
+      /email only|open a support ticket|chatbot|account manager|intake team|dispatch desk/i
+    );
+  });
+});
+
+describe("contact hero free-quote ↔ Not sure yet option dual honesty", () => {
+  test("free-quote hero promise coexists with Not sure yet escape hatch", () => {
+    // Exact contact hero free-quote lede + Not sure yet↔no-service-card dual still
+    // pass if the hero invents "finished plans required" while Not sure yet stays
+    // selectable (or reverse: free-quote stays while Not sure yet is dropped) —
+    // uncertain leads then lose the free-quote path or the form invents a fake
+    // offering while each catalog alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1])
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).not.toMatch(
+      /finished plans required|must know exact scope|quotes only after site visit deposit/i
+    );
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const notSure = optionPairs.find((pair) => /Not sure yet/i.test(pair.value));
+    expect(notSure).toBeTruthy();
+    expect(notSure.value).toBe("Not sure yet");
+    expect(notSure.label).toBe("Not sure yet");
+
+    const combined = `${heroLede} ${notSure.value}`;
+    expect(combined).toMatch(/free quote/i);
+    expect(combined).toMatch(/Not sure yet/);
+    expect(combined).not.toMatch(
+      /finished plans required|must know exact scope|quotes only after site visit deposit/i
+    );
+  });
+});
+
+describe("Prefer to talk form-note ↔ Call-or-text anytime dual honesty", () => {
+  test("Prefer call-or-text invite coexists with contact sidebar anytime cue", () => {
+    // Exact Prefer to talk invite + Call-or-text anytime / Direct↔anytime duals
+    // still pass if form-note softens to email-only while the sidebar keeps
+    // "Call or text anytime" (or reverse: Prefer stays call-or-text while
+    // anytime becomes "leave a voicemail for dispatch") — phone-first chrome
+    // then splits across form-note vs contact info while each alone stays green.
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toMatch(/Prefer to talk it through first\?/i);
+    expect(noteText).toMatch(/Call or text/);
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|leave a voicemail|dispatch desk|chatbot/i);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    expect(contactHtml).not.toMatch(
+      /leave a message with our receptionist|our dispatch team|voicemail only/i
+    );
+
+    const combined = `${noteText} Call or text anytime`;
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /email only|leave a voicemail|dispatch desk|chatbot|receptionist/i
+    );
+  });
+});
+
+describe("form-card Greg follow-up ↔ value-list Direct communication dual honesty", () => {
+  test("Request a Free Quote Greg follow-up coexists with About Direct no-middlemen", () => {
+    // Exact form-card lede + Direct↔page-hero / Direct↔anytime duals still pass
+    // if the form invents "our team will follow up" while About keeps Direct
+    // communication (or reverse: Greg follow-up stays while Direct invents an
+    // intake desk) — lead-form owner follow-up vs About Direct then splits while
+    // each surface alone stays green.
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(formCard).toBeTruthy();
+    const heading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    const formLede = decodeBasicEntities(formCard[2]).replace(/\s+/g, " ").trim();
+    expect(heading).toBe("Request a Free Quote");
+    expect(formLede).toBe(
+      "Fill out the form below and Greg will follow up directly to discuss your project."
+    );
+    expect(formLede).toMatch(/Greg will follow up directly/i);
+    expect(formLede).not.toMatch(/our team will|a coordinator|call center|intake desk/i);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) => /Direct communication/i.test(item.title));
+    expect(direct).toBeTruthy();
+    expect(direct.body).toMatch(/You work with Greg personally/);
+    expect(direct.body).toMatch(/no middlemen, no runaround/);
+    expect(direct.body).not.toMatch(/account manager|intake team|dispatch desk/i);
+
+    const combined = `${heading} ${formLede} ${direct.title} ${direct.body}`;
+    expect(combined).not.toMatch(
+      /our team will|a coordinator|call center|intake desk|account manager|dispatch desk/i
+    );
+  });
+});
+
+describe("About when-you-call ↔ Prefer to talk form-note dual honesty", () => {
+  test("About talk-to-Greg claim coexists with Prefer call-or-text invite", () => {
+    // Exact About sole-operator paragraph + Prefer to talk invite still pass if
+    // About invents "leave a message with the office" while Prefer stays
+    // call-or-text (or reverse: About keeps when-you-call while Prefer softens
+    // to email-only) — owner phone reachability then splits across About copy vs
+    // form-note while each catalog alone stays green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/sole operator/i);
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).toMatch(/no dispatcher/i);
+    expect(aboutText).not.toMatch(
+      /leave a message with the office|rotating on-call desk|account manager answers/i
+    );
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot/i);
+
+    const combined = `${aboutText} ${noteText}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /leave a message with the office|rotating on-call desk|email only|open a support ticket|chatbot/i
+    );
+  });
+});
+
+describe("Repairs service ↔ Repairs option same-title equality dual", () => {
+  test("Repairs service title stays identical to lead-form Repairs option value", () => {
+    // Repairs gallery absence duals + service-card→option end-to-end map still
+    // pass if Services shorten to "Repairs" while the mailto option keeps
+    // "Repairs & Small Renovations" (or reverse) — the intentional same-title
+    // Repairs family then drifts while gallery-absence and Decks abbreviation
+    // locks stay green alone.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Repairs & Small Renovations");
+    expect(serviceTitles).not.toContain("Repairs");
+    expect(serviceTitles).not.toContain("Small Renovations Only");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const repairsOption = optionPairs.find((pair) =>
+      /Repairs & Small Renovations/i.test(pair.value)
+    );
+    expect(repairsOption).toBeTruthy();
+    expect(repairsOption.value).toBe("Repairs & Small Renovations");
+    expect(repairsOption.label).toBe("Repairs & Small Renovations");
+    expect(repairsOption.value).toBe(repairsOption.label);
+    expect(serviceTitles).toContain(repairsOption.value);
+  });
+});
+
+describe("Doors service ↔ Doors option same-title equality dual", () => {
+  test("Doors service title stays identical to lead-form Doors option value", () => {
+    // Entry Doors gallery↔option asymmetry + Doors gallery↔service blurb dual
+    // still pass if Services shorten to "Entry Doors & Foyers" while the mailto
+    // option keeps "Doors & Entryways" (or reverse) — the intentional same-title
+    // Doors service↔option family then collapses onto the gallery short title
+    // while asymmetry/blurb locks stay green alone.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Doors & Entryways");
+    expect(serviceTitles).not.toContain("Entry Doors & Foyers");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const doorsOption = optionPairs.find((pair) =>
+      /Doors & Entryways/i.test(pair.value)
+    );
+    expect(doorsOption).toBeTruthy();
+    expect(doorsOption.value).toBe("Doors & Entryways");
+    expect(doorsOption.label).toBe("Doors & Entryways");
+    expect(doorsOption.value).toBe(doorsOption.label);
+    expect(serviceTitles).toContain(doorsOption.value);
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Entry Doors & Foyers");
+    expect(doorsOption.value).not.toBe("Entry Doors & Foyers");
+  });
+});
