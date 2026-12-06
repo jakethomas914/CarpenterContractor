@@ -13918,3 +13918,253 @@ describe("Cabinetry service ↔ Built-In Cabinetry gallery asymmetry dual", () =
     ).toBe(true);
   });
 });
+
+describe("Doors service ↔ Entry Doors & Foyers gallery asymmetry dual", () => {
+  test("Doors service full title stays distinct from Entry Doors gallery short title", () => {
+    // Doors service↔option same-title equality + Entry Doors gallery↔option
+    // asymmetry still pass if Services are "harmonized" onto "Entry Doors &
+    // Foyers" while the mailto option keeps "Doors & Entryways" (or reverse:
+    // gallery grows to the full service title) — service↔gallery Doors wording
+    // then collapses while option equality and gallery↔option asymmetry alone
+    // stay green.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Doors & Entryways");
+    expect(serviceTitles).not.toContain("Entry Doors & Foyers");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Entry Doors & Foyers");
+    expect(galleryTitles).not.toContain("Doors & Entryways");
+
+    expect(
+      serviceTitles.includes("Doors & Entryways") &&
+        galleryTitles.includes("Entry Doors & Foyers") &&
+        !galleryTitles.includes("Doors & Entryways") &&
+        !serviceTitles.includes("Entry Doors & Foyers")
+    ).toBe(true);
+  });
+});
+
+describe("Decks service ↔ Decks & Outdoor Living gallery asymmetry dual", () => {
+  test("Decks Framing service title stays distinct from Outdoor Living gallery title", () => {
+    // Decks service↔option label same-title equality + Decks gallery Outdoor
+    // Living↔option value Outdoor Structures asymmetry still pass if Services
+    // are "harmonized" onto "Decks & Outdoor Living" while the option label
+    // keeps "Decks, Framing & Outdoor Structures" (or reverse: gallery grows to
+    // the Framing long title) — service↔gallery Decks wording then collapses
+    // while the three-name asymmetry locks stay green alone.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Decks, Framing & Outdoor Structures");
+    expect(serviceTitles).not.toContain("Decks & Outdoor Living");
+    expect(serviceTitles).not.toContain("Decks & Outdoor Structures");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Decks & Outdoor Living");
+    expect(galleryTitles).not.toContain("Decks, Framing & Outdoor Structures");
+    expect(galleryTitles).not.toContain("Decks & Outdoor Structures");
+
+    expect(
+      serviceTitles.includes("Decks, Framing & Outdoor Structures") &&
+        galleryTitles.includes("Decks & Outdoor Living") &&
+        !galleryTitles.includes("Decks, Framing & Outdoor Structures") &&
+        !serviceTitles.includes("Decks & Outdoor Living")
+    ).toBe(true);
+  });
+});
+
+describe("Kitchen & Bath service ↔ Bathroom Remodel gallery asymmetry dual", () => {
+  test("Kitchen & Bath full title stays distinct from Bathroom Remodel gallery short title", () => {
+    // Kitchen/Bath short-title loop + Bathroom Remodel gallery↔option asymmetry
+    // still pass if Services are "harmonized" onto "Bathroom Remodel" while the
+    // mailto option keeps "Kitchen & Bath Remodels" (or reverse: Bathroom
+    // gallery grows to the combined full title) — service↔Bathroom gallery
+    // wording then collapses while the combined loop and option asymmetry alone
+    // stay green.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Kitchen & Bath Remodels");
+    expect(serviceTitles).not.toContain("Bathroom Remodel");
+    expect(serviceTitles).not.toContain("Kitchen Remodel");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Bathroom Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    expect(
+      serviceTitles.includes("Kitchen & Bath Remodels") &&
+        galleryTitles.includes("Bathroom Remodel") &&
+        !galleryTitles.includes("Kitchen & Bath Remodels") &&
+        !serviceTitles.includes("Bathroom Remodel")
+    ).toBe(true);
+  });
+});
+
+describe("Kitchen & Bath service ↔ Kitchen Remodel gallery asymmetry dual", () => {
+  test("Kitchen & Bath full title stays distinct from Kitchen Remodel gallery short title", () => {
+    // Kitchen/Bath short-title loop + Kitchen Remodel gallery↔option asymmetry
+    // still pass if Services are "harmonized" onto "Kitchen Remodel" while the
+    // mailto option keeps "Kitchen & Bath Remodels" (or reverse: Kitchen gallery
+    // grows to the combined full title) — service↔Kitchen gallery wording then
+    // collapses while the Bathroom dedicated dual and option asymmetry alone
+    // stay green.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Kitchen & Bath Remodels");
+    expect(serviceTitles).not.toContain("Kitchen Remodel");
+    expect(serviceTitles).not.toContain("Bathroom Remodel");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Kitchen Remodel");
+    expect(galleryTitles).not.toContain("Kitchen & Bath Remodels");
+
+    expect(
+      serviceTitles.includes("Kitchen & Bath Remodels") &&
+        galleryTitles.includes("Kitchen Remodel") &&
+        !galleryTitles.includes("Kitchen & Bath Remodels") &&
+        !serviceTitles.includes("Kitchen Remodel")
+    ).toBe(true);
+  });
+});
+
+describe("Custom Trim service ↔ Custom Trim gallery same-title equality dual", () => {
+  test("Trim service title stays identical to Custom Trim gallery showcase title", () => {
+    // Custom Trim gallery↔option same-title + Trim service↔option same-title +
+    // Trim gallery↔service blurb dual still pass if Services shorten to "Trim
+    // Work" while gallery keeps "Custom Trim & Millwork" (or reverse) — the
+    // intentional same-title Trim service↔gallery family then drifts while
+    // option equality and blurb locks stay green alone.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Custom Trim & Millwork");
+    expect(serviceTitles).not.toContain("Trim Work");
+    expect(serviceTitles).not.toContain("Millwork Only");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).toContain("Custom Trim & Millwork");
+    expect(galleryTitles).not.toContain("Trim Work");
+    expect(galleryTitles).not.toContain("Millwork Only");
+
+    expect(serviceTitles).toContain("Custom Trim & Millwork");
+    expect(galleryTitles).toContain("Custom Trim & Millwork");
+    expect(
+      serviceTitles.includes("Custom Trim & Millwork") &&
+        galleryTitles.includes("Custom Trim & Millwork")
+    ).toBe(true);
+    expect(serviceTitles.filter((title) => title === "Custom Trim & Millwork")).toHaveLength(
+      1
+    );
+    expect(galleryTitles.filter((title) => title === "Custom Trim & Millwork")).toHaveLength(
+      1
+    );
+  });
+});
+
+describe("nav-cta Get a Free Quote ↔ form-card Request intentional asymmetry dual", () => {
+  test("sticky Get a Free Quote stays distinct from form Request a Free Quote heading", () => {
+    // Quote CTA Get vs Request surface map + exact nav Get / form Request locks
+    // still pass if sticky nav is "harmonized" onto "Request a Free Quote" while
+    // the form heading invents "Get a Free Quote" (or reverse) — sticky chrome
+    // vs lead-form conversion voice then collapses while the multi-surface map
+    // alone can stay green if only one pair flips together incorrectly.
+    const navLabels = [indexHtml, contactHtml].map((html) => {
+      const navPrimary = html.match(
+        /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+      )?.[1];
+      expect(navPrimary).toBeTruthy();
+      return visibleTelLabel(navPrimary);
+    });
+    expect(navLabels).toEqual(["Get a Free Quote", "Get a Free Quote"]);
+    expect(navLabels[0]).toBe("Get a Free Quote");
+    expect(navLabels[0]).not.toBe("Request a Free Quote");
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(String(formHeading).replace(/\s+/g, " ").trim());
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).not.toBe("Get a Free Quote");
+
+    expect(navLabels[0]).not.toBe(heading);
+    expect(`${navLabels[0]} ${heading}`).toMatch(/Get a Free Quote/);
+    expect(`${navLabels[0]} ${heading}`).toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("hero Request a Free Quote ↔ form-card Request same-title equality dual", () => {
+  test("hero primary quote label stays identical to form Request heading", () => {
+    // Get vs Request surface map + hero exact Request lock still pass if hero
+    // softens to "Get a Free Quote" while the form keeps "Request a Free Quote"
+    // (or reverse) — first-viewport vs lead-form conversion voice then splits
+    // while sticky Get asymmetry and the multi-surface map alone stay green.
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toBe("Get a Free Quote");
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(String(formHeading).replace(/\s+/g, " ").trim());
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).toBe(heroLabel);
+    expect(heading).not.toBe("Get a Free Quote");
+  });
+});
+
+describe("cta-band Request a Free Quote ↔ form-card Request same-title equality dual", () => {
+  test("cta-band primary quote label stays identical to form Request heading", () => {
+    // Get vs Request surface map + cta-band exact Request lock still pass if the
+    // band softens to "Get a Free Quote" while the form keeps "Request a Free
+    // Quote" (or reverse) — mid-page conversion vs lead-form heading then split
+    // while hero↔form equality and sticky Get asymmetry alone stay green.
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toBe("Get a Free Quote");
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(String(formHeading).replace(/\s+/g, " ").trim());
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).toBe(bandLabel);
+    expect(heading).not.toBe("Get a Free Quote");
+  });
+});
