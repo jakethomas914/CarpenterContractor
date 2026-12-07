@@ -14168,3 +14168,266 @@ describe("cta-band Request a Free Quote ↔ form-card Request same-title equalit
     expect(heading).not.toBe("Get a Free Quote");
   });
 });
+
+describe("nav-cta Get a Free Quote ↔ hero Request intentional asymmetry dual", () => {
+  test("sticky Get a Free Quote stays distinct from hero Request a Free Quote", () => {
+    // Quote CTA Get vs Request surface map + nav↔form / hero↔form duals still
+    // pass if sticky nav is "harmonized" onto "Request a Free Quote" while hero
+    // invents "Get a Free Quote" (or reverse) — sticky chrome vs first-viewport
+    // conversion voice then collapses while form duals alone stay green.
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toBe("Get a Free Quote");
+
+    expect(navLabel).not.toBe(heroLabel);
+    expect(`${navLabel} ${heroLabel}`).toMatch(/Get a Free Quote/);
+    expect(`${navLabel} ${heroLabel}`).toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("nav-cta Get a Free Quote ↔ cta-band Request intentional asymmetry dual", () => {
+  test("sticky Get a Free Quote stays distinct from cta-band Request a Free Quote", () => {
+    // Quote CTA Get vs Request surface map + nav↔form / band↔form duals still
+    // pass if sticky nav is "harmonized" onto "Request a Free Quote" while the
+    // band invents "Get a Free Quote" (or reverse) — sticky chrome vs mid-page
+    // conversion voice then collapses while hero↔nav and form duals alone stay
+    // green.
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toBe("Get a Free Quote");
+
+    expect(navLabel).not.toBe(bandLabel);
+    expect(`${navLabel} ${bandLabel}`).toMatch(/Get a Free Quote/);
+    expect(`${navLabel} ${bandLabel}`).toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("hero Request a Free Quote ↔ cta-band Request same-title equality dual", () => {
+  test("hero primary quote label stays identical to cta-band Request label", () => {
+    // Get vs Request surface map + hero↔form / band↔form equality still pass if
+    // hero softens to "Get a Free Quote" while the band keeps "Request a Free
+    // Quote" (or reverse) — first-viewport vs mid-page conversion voice then
+    // splits while sticky Get asymmetry and form equality alone stay green.
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toBe("Get a Free Quote");
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).toBe(heroLabel);
+    expect(bandLabel).not.toBe("Get a Free Quote");
+  });
+});
+
+describe("Not sure yet option ↔ gallery absence dedicated dual honesty", () => {
+  test("uncertain-lead option stays selectable without inventing a Not sure gallery tile", () => {
+    // Not sure yet ↔ no matching service-card dual still passes if the lead form
+    // drops "Not sure yet" while gallery stays free of undecided tiles (or
+    // reverse: option stays while gallery invents a "Not sure yet" showcase) —
+    // uncertain-lead capture then invents a fake portfolio tile or loses the
+    // escape hatch while the service-card dual alone stays green.
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const notSure = optionPairs.find((pair) => /Not sure yet/i.test(pair.value));
+    expect(notSure).toBeTruthy();
+    expect(notSure.value).toBe("Not sure yet");
+    expect(notSure.label).toBe("Not sure yet");
+
+    const galleryTitles = collectMatches(
+      indexHtml,
+      /class="gallery-tile"[^>]*>[\s\S]*?<strong>\s*([\s\S]*?)\s*<\/strong>/g
+    ).map((raw) => decodeBasicEntities(raw).replace(/\s+/g, " ").trim());
+    expect(galleryTitles).not.toContain("Not sure yet");
+    expect(
+      galleryTitles.some((title) => /not sure|undecided|tbd/i.test(title))
+    ).toBe(false);
+
+    expect(optionPairs.some((pair) => pair.value === "Not sure yet")).toBe(true);
+    expect(galleryTitles.includes("Not sure yet")).toBe(false);
+  });
+});
+
+describe("Decks service ↔ Decks option value intentional asymmetry dual", () => {
+  test("Decks Framing service title stays distinct from Outdoor Structures option value", () => {
+    // Decks service↔option label same-title equality + gallery Outdoor
+    // Living↔option value Outdoor Structures asymmetry still pass if Services
+    // are "harmonized" onto "Decks & Outdoor Structures" while the option label
+    // keeps "Decks, Framing & Outdoor Structures" (or reverse: service keeps
+    // Framing while the value grows to the Framing long title) — service↔value
+    // Decks wording then collapses while label equality and gallery↔value
+    // asymmetry alone stay green.
+    const serviceTitles = collectMatches(
+      indexHtml,
+      /<article class="service-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/g
+    ).map((title) => decodeBasicEntities(title.replace(/\s+/g, " ").trim()));
+    expect(serviceTitles).toContain("Decks, Framing & Outdoor Structures");
+    expect(serviceTitles).not.toContain("Decks & Outdoor Structures");
+    expect(serviceTitles).not.toContain("Decks & Outdoor Living");
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const decksOption = optionPairs.find((pair) =>
+      /Decks & Outdoor Structures/i.test(pair.value)
+    );
+    expect(decksOption).toBeTruthy();
+    expect(decksOption.value).toBe("Decks & Outdoor Structures");
+    expect(decksOption.label).toBe("Decks, Framing & Outdoor Structures");
+    expect(decksOption.value).not.toBe(decksOption.label);
+
+    expect(serviceTitles).toContain(decksOption.label);
+    expect(serviceTitles).not.toContain(decksOption.value);
+    expect(decksOption.label).not.toBe(decksOption.value);
+  });
+});
+
+describe("Prefer to talk ↔ About no-office/no-dispatcher dual honesty", () => {
+  test("Prefer call-or-text invite coexists with About no-office and no-dispatcher claims", () => {
+    // About when-you-call↔Prefer dual + About no-office/no-dispatcher↔hero
+    // not-call-center dual still pass if Prefer softens to email-only / ticket
+    // queue while About keeps no-office/no-dispatcher (or reverse: Prefer stays
+    // call-or-text while About invents an office dispatcher) — phone-first Prefer
+    // vs sole-operator staffing honesty then split while each dual alone stays
+    // green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/no office/i);
+    expect(aboutText).toMatch(/no dispatcher/i);
+    expect(aboutText).toMatch(/sole operator/i);
+    expect(aboutText).not.toMatch(
+      /front desk|intake coordinator|rotating dispatcher|call center answers/i
+    );
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(
+      /email only|open a support ticket|chatbot|leave a message with the office/i
+    );
+
+    const combined = `${aboutText} ${noteText}`;
+    expect(combined).toMatch(/no office/i);
+    expect(combined).toMatch(/no dispatcher/i);
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /front desk|intake coordinator|rotating dispatcher|email only|open a support ticket|chatbot|leave a message with the office/i
+    );
+  });
+});
+
+describe("eslint js↔tests curly intentional asymmetry", () => {
+  test("production js keeps curly:all while tests omit curly entirely", () => {
+    // js/** curly:all value lock + tests/** rules key allowlist still pass if
+    // curly is "harmonized" onto tests (curly:all added) while js softens away
+    // from curly:all (or reverse: js keeps curly:all while tests gain curly) —
+    // classic-script brace safety vs fixture lint noise then drift while each
+    // allowlist alone stays green. Lock the curly asymmetry as a dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules.curly).toEqual(["error", "all"]);
+    expect(Object.prototype.hasOwnProperty.call(jsBlock.rules, "curly")).toBe(true);
+    expect(testsBlock.rules.curly).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(testsBlock.rules, "curly")).toBe(
+      false
+    );
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["curly"])
+    );
+  });
+});
+
+describe("Playwright outputDir absence dedicated seam", () => {
+  test("config omits top-level outputDir beside default test-results posture", () => {
+    // Top-level key allowlist + workers absence seam still pass if outputDir:
+    // "playwright-report" / custom path appears while other keys stay allowlisted
+    // — e2e artifacts then collide with the gitignored playwright-report upload
+    // path (or scatter outside CI expectations) while allowlist presence alone
+    // stays green. Ban outputDir as a dedicated seam. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).not.toMatch(/^\s{2}outputDir\s*:/m);
+    expect(configSource).not.toMatch(/\boutputDir\s*:\s*["'][^"']+["']/);
+    expect(configSource).not.toMatch(/\boutputDir\s*:\s*path\./);
+    expect(configSource).toMatch(/testDir:\s*["']\.\/tests\/e2e["']/);
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    // Neighbor absence seams remain intact so outputDir cannot drift alone.
+    expect(configSource).not.toMatch(/^\s{2}workers\s*:/m);
+    expect(configSource).not.toMatch(/\bglobalSetup\b/);
+  });
+});
