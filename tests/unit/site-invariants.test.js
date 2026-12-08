@@ -14431,3 +14431,247 @@ describe("Playwright outputDir absence dedicated seam", () => {
     expect(configSource).not.toMatch(/\bglobalSetup\b/);
   });
 });
+
+describe("area-map call-only ↔ form Request intentional asymmetry dual", () => {
+  test("service-area map stays call-only while the lead form keeps Request a Free Quote", () => {
+    // Exact area-map Call label + form Request heading locks still pass if the
+    // map card is "harmonized" onto a contact.html Request CTA while the form
+    // keeps Request (or reverse: map stays tel-only while the form invents Get /
+    // Call Now as its heading) — soft-boundary phone conversion vs lead-form
+    // quote voice then collapse while each surface alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    const mapAnchors = [...mapCard[1].matchAll(/<a\b[^>]*>/gi)];
+    expect(mapAnchors).toHaveLength(1);
+    expect(mapAnchors[0][0]).toMatch(/href="tel:\+12394402416"/);
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(formHeading).replace(/\s+/g, " ").trim();
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).not.toBe("Get a Free Quote");
+    expect(heading).not.toMatch(/^Call\b/i);
+
+    expect(`${mapCard[1]} ${heading}`).toMatch(/tel:\+12394402416/);
+    expect(`${mapCard[1]} ${heading}`).toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("area-map call-only ↔ hero Request intentional asymmetry dual", () => {
+  test("service-area map stays call-only while hero keeps Request a Free Quote", () => {
+    // Exact area-map Call + hero Request locks still pass if the map invents a
+    // contact.html Request CTA while hero keeps Request (or reverse: map stays
+    // tel-only while hero softens to Call Now / Get) — soft-boundary phone
+    // conversion vs first-viewport quote voice then collapse while form duals
+    // and each exact lock alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toBe("Get a Free Quote");
+    expect(heroLabel).not.toMatch(/^Call\b/i);
+
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote/);
+    expect(heroLabel).toBe("Request a Free Quote");
+  });
+});
+
+describe("area-map call-only ↔ cta-band Request intentional asymmetry dual", () => {
+  test("service-area map stays call-only while cta-band keeps Request a Free Quote", () => {
+    // Exact area-map Call + band Request locks still pass if the map invents a
+    // contact.html Request CTA while the band keeps Request (or reverse: map
+    // stays tel-only while the band softens to Call Now / Get) — soft-boundary
+    // phone conversion vs mid-page quote voice then collapse while hero/form
+    // duals and each exact lock alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toBe("Get a Free Quote");
+    expect(bandLabel).not.toMatch(/^Call\b/i);
+
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote/);
+    expect(bandLabel).toBe("Request a Free Quote");
+  });
+});
+
+describe("area-map in-range heading ↔ Not sure yet option intentional asymmetry", () => {
+  test("geography soft-boundary copy stays distinct from undecided-service escape hatch", () => {
+    // Exact area-map "Not sure if you're in range?" + Not sure yet option locks
+    // still pass if the two "Not sure…" phrases are "harmonized" onto the same
+    // string (map invents "Not sure yet" or the option grows "in range") —
+    // service-area soft boundary vs undecided-service capture then collapse
+    // while each exact lock alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const heading = mapCard[1]
+      .match(/<h3>\s*([\s\S]*?)\s*<\/h3>/)[1]
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(heading).toBe("Not sure if you're in range?");
+    expect(heading).not.toBe("Not sure yet");
+    expect(heading).toMatch(/in range/i);
+    expect(heading).not.toMatch(/\byet\b/i);
+
+    const optionPairs = [
+      ...contactHtml.matchAll(
+        /<option\b[^>]*\bvalue="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g
+      ),
+    ].map((match) => ({
+      value: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      label: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const notSure = optionPairs.find((pair) => /Not sure yet/i.test(pair.value));
+    expect(notSure).toBeTruthy();
+    expect(notSure.value).toBe("Not sure yet");
+    expect(notSure.label).toBe("Not sure yet");
+    expect(notSure.value).not.toBe(heading);
+    expect(notSure.label).not.toMatch(/in range/i);
+
+    expect(heading).not.toBe(notSure.value);
+    expect(`${heading} ${notSure.value}`).toMatch(/in range/i);
+    expect(`${heading} ${notSure.value}`).toMatch(/Not sure yet/);
+  });
+});
+
+describe("area-map btn-light tel ↔ cta-band btn-light contact.html destination asymmetry", () => {
+  test("shared btn-light class keeps call destination on map and quote destination on band", () => {
+    // Exact area-map btn-light+tel and cta-band btn-light+contact.html locks
+    // still pass if destinations are "harmonized" (map gains contact.html while
+    // band keeps Request, or band flips to tel while map stays call) — dark-card
+    // phone conversion vs mid-page quote CTA then collapse while class/contrast
+    // locks alone stay green.
+    const mapBtn = indexHtml.match(
+      /class="area-map-card"[\s\S]*?<a\b([^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*)>/i
+    );
+    expect(mapBtn).toBeTruthy();
+    expect(mapBtn[1]).toMatch(/\bhref="tel:\+12394402416"/);
+    expect(mapBtn[1]).not.toMatch(/\bhref="contact\.html"/);
+
+    const bandBtn = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b([^>]*\bclass="[^"]*\bbtn-light\b[^"]*"[^>]*)>/i
+    );
+    expect(bandBtn).toBeTruthy();
+    expect(bandBtn[1]).toMatch(/\bhref="contact\.html"/);
+    expect(bandBtn[1]).not.toMatch(/\bhref="tel:/);
+
+    expect(mapBtn[1]).toMatch(/\bbtn-light\b/);
+    expect(bandBtn[1]).toMatch(/\bbtn-light\b/);
+    expect(mapBtn[1]).not.toMatch(/\bhref="contact\.html"/);
+    expect(bandBtn[1]).not.toMatch(/\bhref="tel:/);
+  });
+});
+
+describe("area-map call-only ↔ nav Get intentional asymmetry dual", () => {
+  test("service-area map stays call-only while sticky nav keeps Get a Free Quote", () => {
+    // Exact area-map Call + nav Get locks still pass if the map invents a Get /
+    // Request quote CTA while sticky nav keeps Get (or reverse: map stays
+    // tel-only while sticky softens to Call Now) — soft-boundary phone
+    // conversion vs chrome quote voice then collapse while Get↔Request duals
+    // and each exact lock alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(/^Call\b/i);
+
+    expect(mapCard[1]).not.toMatch(/Get a Free Quote/);
+    expect(navLabel).toBe("Get a Free Quote");
+  });
+});
+
+describe("form Request heading ↔ Send Message submit intentional asymmetry dual", () => {
+  test("Request a Free Quote heading stays distinct from Send Message submit label", () => {
+    // Exact form Request heading + Send Message submit locks still pass if the
+    // two are "harmonized" onto the same string (heading becomes Send Message
+    // or submit invents Request a Free Quote) — card promise vs submit action
+    // voice then collapse while each exact lock alone stays green.
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(formHeading).replace(/\s+/g, " ").trim();
+    expect(heading).toBe("Request a Free Quote");
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toBe(heading);
+    expect(submitLabel).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(heading).not.toMatch(/Send Message/i);
+
+    expect(`${heading} ${submitLabel}`).toMatch(/Request a Free Quote/);
+    expect(`${heading} ${submitLabel}`).toMatch(/Send Message/);
+  });
+});
+
+describe("eslint js↔tests no-undef intentional asymmetry", () => {
+  test("production js keeps no-undef:error while tests omit no-undef entirely", () => {
+    // js/** no-undef:error value lock + tests/** rules key allowlist still pass
+    // if no-undef is "harmonized" onto tests (no-undef:error added) while js
+    // softens away from no-undef (or reverse: js keeps no-undef while tests
+    // gain it) — classic-script undef safety vs jest/browser fixture globals
+    // then drift while each allowlist alone stays green. Lock the asymmetry.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules["no-undef"]).toBe("error");
+    expect(Object.prototype.hasOwnProperty.call(jsBlock.rules, "no-undef")).toBe(
+      true
+    );
+    expect(testsBlock.rules["no-undef"]).toBeUndefined();
+    expect(
+      Object.prototype.hasOwnProperty.call(testsBlock.rules, "no-undef")
+    ).toBe(false);
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["no-undef"])
+    );
+  });
+});
