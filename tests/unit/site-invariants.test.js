@@ -14675,3 +14675,283 @@ describe("eslint js↔tests no-undef intentional asymmetry", () => {
     );
   });
 });
+
+describe("area-map Give us a call lede ↔ Prefer Call or text dual honesty", () => {
+  test("service-area call invite coexists with Prefer call-or-text phone fallback", () => {
+    // Exact area-map lede + Prefer invite locks still pass if the map softens to
+    // "email us a pin" while Prefer keeps Call or text (or reverse: map stays
+    // Give us a call while Prefer becomes email-only) — soft-boundary phone
+    // conversion vs form-note phone fallback then split while each exact string
+    // alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toBe(
+      "Give us a call — if it's a reasonable drive in Southwest Florida, we're happy to talk through your project."
+    );
+    expect(lede).toMatch(/^Give us a call/i);
+    expect(lede).not.toMatch(/email us|submit the form|leave a pin|chatbot/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(noteText).toMatch(/Call or text/);
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|leave a voicemail|dispatch desk|chatbot/i);
+
+    const combined = `${lede} ${noteText}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /email us|email only|leave a pin|leave a voicemail|dispatch desk|chatbot/i
+    );
+  });
+});
+
+describe("area-map Call visible label ↔ Prefer phone-link intentional asymmetry", () => {
+  test("map Call CTA keeps dial verb while Prefer phone-link stays bare NANP digits", () => {
+    // Exact Call CTA catalog + bare NANP phone-link locks still pass if labels
+    // are "harmonized" (map drops "Call" onto bare digits while Prefer invents
+    // "Call 239-440-2416", or reverse) — soft-boundary dial cue vs inline
+    // phone-link digit copy then collapse while each catalog alone stays green.
+    const mapLabelRaw = indexHtml.match(
+      /class="area-map-card"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(mapLabelRaw).toBeTruthy();
+    const mapLabel = visibleTelLabel(mapLabelRaw);
+    expect(mapLabel).toBe("Call 239-440-2416");
+    expect(mapLabel).toMatch(/^Call\b/);
+    expect(mapLabel).not.toBe("239-440-2416");
+
+    const formNoteTel = contactHtml.match(
+      /class="[^"]*\bphone-link\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(formNoteTel).toBeTruthy();
+    const noteLabel = visibleTelLabel(formNoteTel);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(noteLabel).not.toMatch(/^Call\b/);
+    expect(noteLabel).not.toBe(mapLabel);
+
+    expect(mapLabel).toMatch(/239-440-2416/);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(mapLabel).not.toBe(noteLabel);
+  });
+});
+
+describe("area-map Give us a call ↔ Call or text anytime dual honesty", () => {
+  test("service-area call invite coexists with contact-info anytime phone cue", () => {
+    // Exact area-map lede + Call-or-text anytime locks still pass if the map
+    // softens to form-only while the sidebar keeps anytime (or reverse: map
+    // stays Give us a call while anytime becomes voicemail/dispatch) — geography
+    // phone invite vs contact chrome then split while Prefer duals and each
+    // exact lock alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toMatch(/^Give us a call/i);
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(lede).not.toMatch(/email us|submit the form|leave a pin/i);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    expect(contactHtml).not.toMatch(
+      /leave a message with our receptionist|our dispatch team|voicemail only/i
+    );
+
+    const combined = `${lede} Call or text anytime`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Call or text anytime/i);
+    expect(combined).not.toMatch(
+      /email us|leave a pin|receptionist|dispatch team|voicemail only/i
+    );
+  });
+});
+
+describe("area-map talk through ↔ Prefer talk it through dual honesty", () => {
+  test("soft-boundary talk-through invite coexists with Prefer talk-it-through phrasing", () => {
+    // Exact area-map lede + Prefer invite locks still pass if talk-through
+    // language is "harmonized" away (map invents "fill out a form" while Prefer
+    // keeps talk it through, or Prefer softens to "email first" while the map
+    // keeps talk through) — phone conversation promise then splits across
+    // geography vs form-note while each exact sentence alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toMatch(/talk through your project/i);
+    expect(lede).not.toMatch(/fill out a form|email a brief|open a ticket/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toMatch(/talk it through first/i);
+    expect(noteText).not.toMatch(/email first|open a ticket|chatbot/i);
+
+    const combined = `${lede} ${noteText}`;
+    expect(combined).toMatch(/talk through your project/i);
+    expect(combined).toMatch(/talk it through first/i);
+    expect(combined).not.toMatch(
+      /fill out a form|email a brief|email first|open a ticket|chatbot/i
+    );
+  });
+});
+
+describe("cta-band talk through ↔ Prefer talk it through dual honesty", () => {
+  test("mid-page Greg talk-through promise coexists with Prefer talk-it-through invite", () => {
+    // Exact cta-band lede + Prefer invite locks still pass if band softens to
+    // "our team will email a quote" while Prefer keeps talk it through (or
+    // reverse) — mid-page owner conversation vs form-note phone fallback then
+    // split while area-map talk-through duals and each exact lock alone stay
+    // green.
+    const band = indexHtml.match(/class="cta-band"[\s\S]*?<p>([\s\S]*?)<\/p>/);
+    expect(band).toBeTruthy();
+    const bandLede = decodeBasicEntities(band[1]).replace(/\s+/g, " ").trim();
+    expect(bandLede).toBe(
+      "Tell us a bit about what you're planning and Greg will get back to you personally to talk through the details and provide a free quote."
+    );
+    expect(bandLede).toMatch(/talk through the details/i);
+    expect(bandLede).toMatch(/Greg will get back to you personally/i);
+    expect(bandLede).not.toMatch(/our team will|email a quote|call center/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toMatch(/talk it through first/i);
+    expect(noteText).not.toMatch(/email first|open a ticket|chatbot/i);
+
+    const combined = `${bandLede} ${noteText}`;
+    expect(combined).toMatch(/talk through the details/i);
+    expect(combined).toMatch(/talk it through first/i);
+    expect(combined).not.toMatch(
+      /our team will|email a quote|call center|email first|open a ticket|chatbot/i
+    );
+  });
+});
+
+describe("nav Get ↔ Send Message intentional asymmetry dual", () => {
+  test("sticky Get a Free Quote stays distinct from Send Message submit label", () => {
+    // Exact nav Get + Send Message submit locks still pass if the two are
+    // "harmonized" (nav invents Send Message while submit keeps Send Message, or
+    // submit invents Get a Free Quote while sticky keeps Get) — chrome quote
+    // voice vs form submit action then collapse while Request↔Send Message and
+    // Get↔Request duals alone stay green.
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Send Message");
+    expect(navLabel).not.toBe("Request a Free Quote");
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toBe(navLabel);
+    expect(submitLabel).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    expect(`${navLabel} ${submitLabel}`).toMatch(/Get a Free Quote/);
+    expect(`${navLabel} ${submitLabel}`).toMatch(/Send Message/);
+  });
+});
+
+describe("eslint js↔tests eqeqeq value equality dedicated seam", () => {
+  test("production js and tests both keep eqeqeq:smart with matching values", () => {
+    // Named js/** and tests/** eqeqeq value locks + curly/no-undef asymmetries
+    // still pass if eqeqeq is "harmonized" onto always/never on one side while
+    // the other keeps smart — equality-strictness then drifts across classic
+    // script vs fixtures while asymmetries and each alone stay green. Lock the
+    // intentional value equality as a dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules.eqeqeq).toEqual(["error", "smart"]);
+    expect(testsBlock.rules.eqeqeq).toEqual(["error", "smart"]);
+    expect(jsBlock.rules.eqeqeq).toEqual(testsBlock.rules.eqeqeq);
+    expect(jsBlock.rules.eqeqeq).not.toEqual(["error", "always"]);
+    expect(jsBlock.rules.eqeqeq).not.toBe("error");
+    expect(testsBlock.rules.eqeqeq).not.toEqual(["error", "always"]);
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["eqeqeq"])
+    );
+  });
+});
+
+describe("Playwright reporter list ↔ CI upload playwright-report dual", () => {
+  test("list-only reporter coexists with CI playwright-report artifact upload", () => {
+    // Exact [["list"]] reporter allowlist + upload-artifact playwright-report
+    // locks still pass if reporter grows html while CI drops the upload (or
+    // reverse: list stays while CI uploads a different path) — console-list CI
+    // posture vs always-on artifact path then drift while each alone stays
+    // green. Lock the dual: list reporter + playwright-report upload together.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    const reporterLiteral = configSource.match(
+      /reporter:\s*(\[[\s\S]*?\])\s*,/
+    )?.[1];
+    expect(reporterLiteral).toBeTruthy();
+    const normalized = reporterLiteral.replace(/\s+/g, "");
+    expect(normalized).toBe('[["list"]]');
+    expect(configSource).not.toMatch(/reporter:\s*["']list["']/);
+    expect(normalized).not.toMatch(/html|json|junit|dot|line|github/);
+
+    const ci = fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8");
+    const uploadBlock = ci.match(
+      /uses:\s*actions\/upload-artifact@v4\s*\n\s*if:\s*always\(\)\s*\n\s*with:\s*\n([\s\S]*?)(?=\n\S|\n*$)/
+    );
+    expect(uploadBlock).toBeTruthy();
+    expect(uploadBlock[1]).toMatch(/name:\s*playwright-report\b/);
+    expect(uploadBlock[1]).toMatch(/path:\s*playwright-report\//);
+    expect(uploadBlock[1]).toMatch(/retention-days:\s*14\b/);
+
+    expect(normalized).toBe('[["list"]]');
+    expect(uploadBlock[1]).toMatch(/playwright-report\//);
+  });
+});
