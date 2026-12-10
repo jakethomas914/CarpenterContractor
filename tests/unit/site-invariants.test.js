@@ -14955,3 +14955,265 @@ describe("Playwright reporter list ↔ CI upload playwright-report dual", () => 
     expect(uploadBlock[1]).toMatch(/playwright-report\//);
   });
 });
+
+describe("area-map Call ↔ hero Call same-title equality dual", () => {
+  test("service-area Call CTA stays identical to hero secondary Call label", () => {
+    // Homepage Call CTA three-surface catalog still passes if area-map invents
+    // "Call Now" while hero keeps Call 239-440-2416 (or reverse) — soft-boundary
+    // dial cue vs first-viewport secondary then drift while the array equality
+    // alone stays green. Lock the pairwise same-title dual.
+    const mapLabelRaw = indexHtml.match(
+      /class="area-map-card"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(mapLabelRaw).toBeTruthy();
+    const mapLabel = visibleTelLabel(mapLabelRaw);
+    expect(mapLabel).toBe("Call 239-440-2416");
+
+    const heroLabelRaw = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(heroLabelRaw).toBeTruthy();
+    const heroLabel = visibleTelLabel(heroLabelRaw);
+    expect(heroLabel).toBe("Call 239-440-2416");
+
+    expect(mapLabel).toBe(heroLabel);
+    expect(mapLabel).toMatch(/^Call\b/);
+    expect(heroLabel).toMatch(/^Call\b/);
+    expect(mapLabel).not.toBe("239-440-2416");
+    expect(heroLabel).not.toMatch(/^Phone\b|^Text\b|^Call Now\b/i);
+  });
+});
+
+describe("area-map Call ↔ cta-band Call same-title equality dual", () => {
+  test("service-area Call CTA stays identical to cta-band secondary Call label", () => {
+    // Homepage Call CTA three-surface catalog still passes if area-map invents
+    // bare NANP digits while the band keeps Call 239-440-2416 (or reverse) —
+    // soft-boundary dial cue vs mid-page secondary then drift while the array
+    // equality alone stays green. Lock the pairwise same-title dual.
+    const mapLabelRaw = indexHtml.match(
+      /class="area-map-card"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(mapLabelRaw).toBeTruthy();
+    const mapLabel = visibleTelLabel(mapLabelRaw);
+    expect(mapLabel).toBe("Call 239-440-2416");
+
+    const bandLabelRaw = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(bandLabelRaw).toBeTruthy();
+    const bandLabel = visibleTelLabel(bandLabelRaw);
+    expect(bandLabel).toBe("Call 239-440-2416");
+
+    expect(mapLabel).toBe(bandLabel);
+    expect(mapLabel).toMatch(/^Call\b/);
+    expect(bandLabel).toMatch(/^Call\b/);
+    expect(bandLabel).not.toBe("239-440-2416");
+    expect(bandLabel).not.toMatch(/^Phone\b|^Text\b|^Call Now\b/i);
+  });
+});
+
+describe("hero Call ↔ cta-band Call same-title equality dual", () => {
+  test("hero secondary Call stays identical to cta-band secondary Call label", () => {
+    // Homepage Call CTA three-surface catalog still passes if hero invents
+    // "Call Now" while the band keeps Call 239-440-2416 (or reverse) —
+    // first-viewport vs mid-page dial cues then drift while area-map pairwise
+    // duals and the catalog array alone stay green. Lock the pairwise dual.
+    const heroLabelRaw = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(heroLabelRaw).toBeTruthy();
+    const heroLabel = visibleTelLabel(heroLabelRaw);
+    expect(heroLabel).toBe("Call 239-440-2416");
+
+    const bandLabelRaw = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(bandLabelRaw).toBeTruthy();
+    const bandLabel = visibleTelLabel(bandLabelRaw);
+    expect(bandLabel).toBe("Call 239-440-2416");
+
+    expect(heroLabel).toBe(bandLabel);
+    expect(heroLabel).toMatch(/^Call\b/);
+    expect(bandLabel).toMatch(/^Call\b/);
+    expect(heroLabel).not.toBe("239-440-2416");
+    expect(`${heroLabel} ${bandLabel}`).not.toMatch(/Call Now|Phone us|Text us/i);
+  });
+});
+
+describe("area-map in-range heading ↔ Give us a call lede dual honesty", () => {
+  test("geography soft-boundary heading coexists with Give us a call invite inside the card", () => {
+    // Exact "Not sure if you're in range?" + Give us a call lede locks still
+    // pass if the heading invents "Give us a call" while the lede softens to
+    // "email a pin" (or reverse: heading stays in-range while lede drops the
+    // call invite) — soft-boundary question vs phone conversion then split
+    // while in-range↔Not sure yet and Prefer duals alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const heading = mapCard[1]
+      .match(/<h3>\s*([\s\S]*?)\s*<\/h3>/)[1]
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(heading).toBe("Not sure if you're in range?");
+    expect(heading).toMatch(/in range/i);
+    expect(heading).not.toMatch(/Give us a call|Call or text|email us/i);
+
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toBe(
+      "Give us a call — if it's a reasonable drive in Southwest Florida, we're happy to talk through your project."
+    );
+    expect(lede).toMatch(/^Give us a call/i);
+    expect(lede).not.toMatch(/Not sure if you're in range/i);
+    expect(lede).not.toMatch(/email us|submit the form|leave a pin|chatbot/i);
+
+    expect(heading).not.toBe(lede);
+    const combined = `${heading} ${lede}`;
+    expect(combined).toMatch(/in range/i);
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).not.toMatch(/email us|leave a pin|chatbot/i);
+  });
+});
+
+describe("About when-you-call ↔ area-map Give us a call dual honesty", () => {
+  test("About talk-to-Greg claim coexists with service-area Give us a call invite", () => {
+    // Exact About when-you-call paragraph + area-map Give us a call lede still
+    // pass if About invents "leave a message with the office" while the map
+    // keeps Give us a call (or reverse: About keeps talk-to-Greg while the map
+    // softens to form-only) — owner phone reachability vs soft-boundary phone
+    // conversion then split while Prefer duals and each exact lock alone stay
+    // green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).toMatch(/no dispatcher/i);
+    expect(aboutText).not.toMatch(
+      /leave a message with the office|rotating on-call desk|account manager answers/i
+    );
+
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toMatch(/^Give us a call/i);
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(lede).not.toMatch(/email us|submit the form|leave a pin|chatbot/i);
+
+    const combined = `${aboutText} ${lede}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).not.toMatch(
+      /leave a message with the office|rotating on-call desk|email us|leave a pin|chatbot/i
+    );
+  });
+});
+
+describe("eslint js↔tests no-unused-vars value equality dedicated seam", () => {
+  test("production js and tests both keep no-unused-vars:warn with matching values", () => {
+    // Named js/** and tests/** no-unused-vars value locks + eqeqeq equality /
+    // curly/no-undef asymmetries still pass if no-unused-vars is "harmonized"
+    // onto error/off on one side while the other keeps warn — unused binding
+    // strictness then drifts across classic script vs fixtures while
+    // asymmetries and each alone stay green. Lock the intentional value
+    // equality as a dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules["no-unused-vars"]).toBe("warn");
+    expect(testsBlock.rules["no-unused-vars"]).toBe("warn");
+    expect(jsBlock.rules["no-unused-vars"]).toBe(
+      testsBlock.rules["no-unused-vars"]
+    );
+    expect(jsBlock.rules["no-unused-vars"]).not.toBe("error");
+    expect(jsBlock.rules["no-unused-vars"]).not.toBe("off");
+    expect(testsBlock.rules["no-unused-vars"]).not.toBe("error");
+    expect(testsBlock.rules["no-unused-vars"]).not.toBe("off");
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["no-unused-vars"])
+    );
+  });
+});
+
+describe("hero Call visible label ↔ Prefer phone-link intentional asymmetry", () => {
+  test("hero Call CTA keeps dial verb while Prefer phone-link stays bare NANP digits", () => {
+    // Exact hero Call catalog + bare NANP phone-link / map Call↔Prefer duals
+    // still pass if labels are "harmonized" (hero drops "Call" onto bare digits
+    // while Prefer invents "Call 239-440-2416", or reverse) — first-viewport
+    // dial cue vs inline phone-link digit copy then collapse while map dual
+    // and each catalog alone stay green.
+    const heroLabelRaw = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(heroLabelRaw).toBeTruthy();
+    const heroLabel = visibleTelLabel(heroLabelRaw);
+    expect(heroLabel).toBe("Call 239-440-2416");
+    expect(heroLabel).toMatch(/^Call\b/);
+    expect(heroLabel).not.toBe("239-440-2416");
+
+    const formNoteTel = contactHtml.match(
+      /class="[^"]*\bphone-link\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(formNoteTel).toBeTruthy();
+    const noteLabel = visibleTelLabel(formNoteTel);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(noteLabel).not.toMatch(/^Call\b/);
+    expect(noteLabel).not.toBe(heroLabel);
+
+    expect(heroLabel).toMatch(/239-440-2416/);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(heroLabel).not.toBe(noteLabel);
+  });
+});
+
+describe("cta-band Call visible label ↔ Prefer phone-link intentional asymmetry", () => {
+  test("cta-band Call CTA keeps dial verb while Prefer phone-link stays bare NANP digits", () => {
+    // Exact cta-band Call catalog + bare NANP phone-link / map+hero Call↔Prefer
+    // duals still pass if labels are "harmonized" (band drops "Call" onto bare
+    // digits while Prefer invents "Call 239-440-2416", or reverse) — mid-page
+    // dial cue vs inline phone-link digit copy then collapse while pairwise
+    // Call same-title duals and each catalog alone stay green.
+    const bandLabelRaw = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(bandLabelRaw).toBeTruthy();
+    const bandLabel = visibleTelLabel(bandLabelRaw);
+    expect(bandLabel).toBe("Call 239-440-2416");
+    expect(bandLabel).toMatch(/^Call\b/);
+    expect(bandLabel).not.toBe("239-440-2416");
+
+    const formNoteTel = contactHtml.match(
+      /class="[^"]*\bphone-link\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(formNoteTel).toBeTruthy();
+    const noteLabel = visibleTelLabel(formNoteTel);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(noteLabel).not.toMatch(/^Call\b/);
+    expect(noteLabel).not.toBe(bandLabel);
+
+    expect(bandLabel).toMatch(/239-440-2416/);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(bandLabel).not.toBe(noteLabel);
+  });
+});
