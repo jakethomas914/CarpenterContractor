@@ -15217,3 +15217,268 @@ describe("cta-band Call visible label ↔ Prefer phone-link intentional asymmetr
     expect(bandLabel).not.toBe(noteLabel);
   });
 });
+
+describe("About when-you-call ↔ area-map talk-through dual honesty", () => {
+  test("About talk-to-Greg claim coexists with service-area talk-through invite", () => {
+    // Exact About when-you-call + area-map Give us a call duals still pass if
+    // About invents "leave a message with the office" while the map keeps talk
+    // through (or reverse: About keeps talk-to-Greg while the map softens to
+    // "email a brief") — owner phone reachability vs soft-boundary conversation
+    // promise then split while Give us a call / Prefer duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).toMatch(/no dispatcher/i);
+    expect(aboutText).not.toMatch(
+      /leave a message with the office|rotating on-call desk|account manager answers/i
+    );
+
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toMatch(/talk through your project/i);
+    expect(lede).not.toMatch(/fill out a form|email a brief|open a ticket|chatbot/i);
+
+    const combined = `${aboutText} ${lede}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/talk through your project/i);
+    expect(combined).not.toMatch(
+      /leave a message with the office|rotating on-call desk|email a brief|open a ticket|chatbot/i
+    );
+  });
+});
+
+describe("About when-you-call ↔ Call or text anytime dual honesty", () => {
+  test("About talk-to-Greg claim coexists with contact Call-or-text anytime cue", () => {
+    // About↔form-note Call-or-text + Direct↔anytime duals still pass if About
+    // invents receptionist intake while the phone <small> keeps "Call or text
+    // anytime" (or reverse: About keeps talk-to-Greg while anytime softens to
+    // voicemail/dispatch hours) — owner-answer honesty vs contact phone cue then
+    // split while Prefer / form-note duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(
+      /leave a message with the office|rotating on-call desk|receptionist|front desk/i
+    );
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    expect(contactHtml).not.toMatch(
+      /leave a message with our receptionist|our dispatch team|voicemail only/i
+    );
+
+    const combined = `${aboutText} Call or text anytime`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Call or text anytime/i);
+    expect(combined).not.toMatch(
+      /leave a message with the office|rotating on-call desk|receptionist|dispatch team|voicemail only/i
+    );
+  });
+});
+
+describe("area-map Give us a call ↔ cta-band talk-through dual honesty", () => {
+  test("soft-boundary Give us a call invite coexists with mid-page Greg talk-through promise", () => {
+    // Exact area-map Give us a call + cta-band talk-through / Prefer duals still
+    // pass if the map softens to form-only while the band keeps talk through the
+    // details (or reverse: map keeps Give us a call while the band invents "our
+    // team will email a quote") — geography phone conversion vs mid-page owner
+    // conversation then split while each exact lock alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const lede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(lede).toMatch(/^Give us a call/i);
+    expect(mapCard[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(lede).not.toMatch(/email us|submit the form|leave a pin|chatbot/i);
+
+    const band = indexHtml.match(/class="cta-band"[\s\S]*?<p>([\s\S]*?)<\/p>/);
+    expect(band).toBeTruthy();
+    const bandLede = decodeBasicEntities(band[1]).replace(/\s+/g, " ").trim();
+    expect(bandLede).toMatch(/talk through the details/i);
+    expect(bandLede).toMatch(/Greg will get back to you personally/i);
+    expect(bandLede).not.toMatch(/our team will|email a quote|call center/i);
+
+    const combined = `${lede} ${bandLede}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/talk through the details/i);
+    expect(combined).not.toMatch(
+      /email us|leave a pin|chatbot|our team will|email a quote|call center/i
+    );
+  });
+});
+
+describe("nav-phone bare NANP ↔ hero Call dial-verb intentional asymmetry", () => {
+  test("sticky nav-phone stays bare digits while hero Call CTA keeps dial verb", () => {
+    // Bare NANP nav-phone catalog + hero Call↔Prefer duals still pass if chrome
+    // and CTA are "harmonized" (nav invents "Call 239-440-2416" while hero drops
+    // onto bare digits, or reverse) — sticky header phone chrome vs first-
+    // viewport dial CTA then collapse while Prefer asymmetries and each alone
+    // stay green.
+    const navPhoneRaw = indexHtml.match(
+      /class="nav-phone"[^>]*href="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPhoneRaw).toBeTruthy();
+    const navLabel = visibleTelLabel(navPhoneRaw);
+    expect(navLabel).toBe("239-440-2416");
+    expect(navLabel).not.toMatch(/^Call\b/);
+
+    const heroLabelRaw = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(heroLabelRaw).toBeTruthy();
+    const heroLabel = visibleTelLabel(heroLabelRaw);
+    expect(heroLabel).toBe("Call 239-440-2416");
+    expect(heroLabel).toMatch(/^Call\b/);
+    expect(heroLabel).not.toBe("239-440-2416");
+
+    expect(navLabel).not.toBe(heroLabel);
+    expect(heroLabel).toMatch(/239-440-2416/);
+    expect(navLabel).toBe("239-440-2416");
+  });
+});
+
+describe("nav-phone bare NANP ↔ cta-band Call dial-verb intentional asymmetry", () => {
+  test("sticky nav-phone stays bare digits while cta-band Call CTA keeps dial verb", () => {
+    // Bare NANP nav-phone + band Call↔Prefer / nav↔hero asymmetries still pass
+    // if chrome and mid-page CTA are "harmonized" (nav invents dial verb while
+    // band drops onto bare digits, or reverse) — sticky phone chrome vs band
+    // dial CTA then collapse while hero pairwise duals and each alone stay
+    // green.
+    const navPhoneRaw = indexHtml.match(
+      /class="nav-phone"[^>]*href="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPhoneRaw).toBeTruthy();
+    const navLabel = visibleTelLabel(navPhoneRaw);
+    expect(navLabel).toBe("239-440-2416");
+    expect(navLabel).not.toMatch(/^Call\b/);
+
+    const bandLabelRaw = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(bandLabelRaw).toBeTruthy();
+    const bandLabel = visibleTelLabel(bandLabelRaw);
+    expect(bandLabel).toBe("Call 239-440-2416");
+    expect(bandLabel).toMatch(/^Call\b/);
+    expect(bandLabel).not.toBe("239-440-2416");
+
+    expect(navLabel).not.toBe(bandLabel);
+    expect(bandLabel).toMatch(/239-440-2416/);
+    expect(navLabel).toBe("239-440-2416");
+  });
+});
+
+describe("About when-you-call ↔ cta-band talk-through dual honesty", () => {
+  test("About talk-to-Greg claim coexists with mid-page Greg talk-through promise", () => {
+    // About↔map talk-through + cta-band↔Prefer talk-through duals still pass if
+    // About invents office/dispatcher intake while the band keeps talk through
+    // the details (or reverse: About keeps talk-to-Greg while the band invents
+    // "our team will email a quote") — owner-answer honesty vs mid-page
+    // conversation promise then split while Give us a call duals alone stay
+    // green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).toMatch(/no dispatcher/i);
+    expect(aboutText).not.toMatch(
+      /leave a message with the office|rotating on-call desk|account manager answers/i
+    );
+
+    const band = indexHtml.match(/class="cta-band"[\s\S]*?<p>([\s\S]*?)<\/p>/);
+    expect(band).toBeTruthy();
+    const bandLede = decodeBasicEntities(band[1]).replace(/\s+/g, " ").trim();
+    expect(bandLede).toMatch(/talk through the details/i);
+    expect(bandLede).toMatch(/Greg will get back to you personally/i);
+    expect(bandLede).not.toMatch(/our team will|email a quote|call center/i);
+
+    const combined = `${aboutText} ${bandLede}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/talk through the details/i);
+    expect(combined).not.toMatch(
+      /leave a message with the office|rotating on-call desk|our team will|email a quote|call center/i
+    );
+  });
+});
+
+describe("Playwright forbidOnly ↔ retries CI polarity dual", () => {
+  test("forbidOnly !!CI and retries CI ternary stay co-polarized stricter-in-CI", () => {
+    // Dedicated forbidOnly / retries seams + reuseExistingServer↔forbidOnly
+    // inversion still pass if polarity drifts (forbidOnly stays !!CI while
+    // retries softens to constant 0, or retries stays CI?2:0 while forbidOnly
+    // becomes false) — CI then loses .only gating or retry hardening while each
+    // presence regex alone stays green. Lock both as a same-direction CI
+    // polarity dual (unlike reuseExistingServer's intentional inversion).
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+    expect(configSource).toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*2\s*:\s*0\b/
+    );
+    expect(configSource).not.toMatch(/forbidOnly:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*false\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*true\b/);
+    expect(configSource).not.toMatch(/retries:\s*0\b/);
+    expect(configSource).not.toMatch(/retries:\s*2\b/);
+    // Neighbor inversion stays intact so polarity dual cannot drift alone.
+    expect(configSource).toMatch(
+      /reuseExistingServer:\s*!process\.env\.CI\b/
+    );
+  });
+});
+
+describe("nav-phone bare NANP ↔ area-map Call dial-verb intentional asymmetry", () => {
+  test("sticky nav-phone stays bare digits while area-map Call CTA keeps dial verb", () => {
+    // Bare NANP nav↔hero/band asymmetries + map Call↔Prefer duals still pass if
+    // chrome and geography CTA are "harmonized" (nav invents dial verb while
+    // map drops onto bare digits, or reverse) — sticky phone chrome vs soft-
+    // boundary dial CTA then collapse while Prefer / pairwise Call duals and
+    // each alone stay green.
+    const navPhoneRaw = indexHtml.match(
+      /class="nav-phone"[^>]*href="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPhoneRaw).toBeTruthy();
+    const navLabel = visibleTelLabel(navPhoneRaw);
+    expect(navLabel).toBe("239-440-2416");
+    expect(navLabel).not.toMatch(/^Call\b/);
+
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLabelRaw = mapCard[1].match(
+      /<a\b[^>]*\bhref="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(mapLabelRaw).toBeTruthy();
+    const mapLabel = visibleTelLabel(mapLabelRaw);
+    expect(mapLabel).toBe("Call 239-440-2416");
+    expect(mapLabel).toMatch(/^Call\b/);
+    expect(mapLabel).not.toBe("239-440-2416");
+
+    expect(navLabel).not.toBe(mapLabel);
+    expect(mapLabel).toMatch(/239-440-2416/);
+    expect(navLabel).toBe("239-440-2416");
+  });
+});
