@@ -15482,3 +15482,275 @@ describe("nav-phone bare NANP ↔ area-map Call dial-verb intentional asymmetry"
     expect(navLabel).toBe("239-440-2416");
   });
 });
+
+describe("area-map talk-through ↔ cta-band talk-through phrasing intentional asymmetry", () => {
+  test("map keeps talk through your project while band keeps talk through the details", () => {
+    // Exact area-map / cta-band talk-through + Prefer duals still pass if both
+    // surfaces are "harmonized" onto the same noun phrase (map invents "the
+    // details" while the band softens to "your project", or reverse) — soft-
+    // boundary geography conversation vs mid-page quote follow-up phrasing then
+    // collapse while each talk-through presence alone stays green. Lock the
+    // intentional phrasing asymmetry as a dual.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/talk through your project/i);
+    expect(mapLede).not.toMatch(/talk through the details/i);
+    expect(mapLede).not.toMatch(/fill out a form|email a brief|open a ticket|chatbot/i);
+
+    const band = indexHtml.match(/class="cta-band"[\s\S]*?<p>([\s\S]*?)<\/p>/);
+    expect(band).toBeTruthy();
+    const bandLede = decodeBasicEntities(band[1]).replace(/\s+/g, " ").trim();
+    expect(bandLede).toMatch(/talk through the details/i);
+    expect(bandLede).not.toMatch(/talk through your project/i);
+    expect(bandLede).toMatch(/Greg will get back to you personally/i);
+    expect(bandLede).not.toMatch(/our team will|email a quote|call center/i);
+
+    expect(mapLede).not.toBe(bandLede);
+    const combined = `${mapLede} ${bandLede}`;
+    expect(combined).toMatch(/talk through your project/i);
+    expect(combined).toMatch(/talk through the details/i);
+  });
+});
+
+describe("nav-phone bare NANP ↔ Prefer phone-link same-title equality dual", () => {
+  test("sticky nav-phone and Prefer phone-link both stay bare 239-440-2416", () => {
+    // Bare NANP nav↔Call asymmetries + Prefer phone-link catalogs still pass if
+    // chrome and inline phone-link diverge (nav invents "Call 239-440-2416"
+    // while Prefer stays bare, or Prefer invents dial verb while nav stays bare)
+    // — sticky header digits vs form-note phone-link digit copy then split while
+    // dial-verb asymmetries alone stay green. Lock the intentional same-title
+    // equality as a dual.
+    const navPhoneRaw = indexHtml.match(
+      /class="nav-phone"[^>]*href="tel:[^"]+"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPhoneRaw).toBeTruthy();
+    const navLabel = visibleTelLabel(navPhoneRaw);
+    expect(navLabel).toBe("239-440-2416");
+    expect(navLabel).not.toMatch(/^Call\b/);
+
+    const formNoteTel = contactHtml.match(
+      /class="[^"]*\bphone-link\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(formNoteTel).toBeTruthy();
+    const noteLabel = visibleTelLabel(formNoteTel);
+    expect(noteLabel).toBe("239-440-2416");
+    expect(noteLabel).not.toMatch(/^Call\b/);
+
+    expect(navLabel).toBe(noteLabel);
+    expect(navLabel).toBe("239-440-2416");
+    expect(noteLabel).toBe("239-440-2416");
+  });
+});
+
+describe("About when-you-call ↔ cta-band Request intentional asymmetry dual", () => {
+  test("About keeps talk-to-Greg while cta-band keeps Request a Free Quote CTA", () => {
+    // About talk-to-Greg / cta-band talk-through + Request catalog locks still
+    // pass if About invents a Request form CTA while the band softens away from
+    // Request (or reverse: About stays phone-owner-only while the band invents
+    // "Call only — no form") — owner-answer honesty vs mid-page quote CTA then
+    // collapse while talk-through duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(aboutCopy[1]).not.toMatch(/href="contact\.html"/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+
+    const combined = `${aboutText} ${bandLabel}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(aboutText).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("About when-you-call ↔ hero Request intentional asymmetry dual", () => {
+  test("About keeps talk-to-Greg while hero keeps Request a Free Quote CTA", () => {
+    // About↔band Request asymmetry + hero Request catalog / Get↔Request duals
+    // still pass if About invents a first-viewport Request CTA while hero softens
+    // to Get/Call-only (or reverse) — owner-answer honesty vs first-viewport quote
+    // CTA then collapse while band Request dual and each alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(aboutCopy[1]).not.toMatch(/href="contact\.html"/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+
+    const combined = `${aboutText} ${heroLabel}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(aboutText).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("eslint js↔tests no-var intentional asymmetry", () => {
+  test("production js keeps no-var:off while tests omit no-var entirely", () => {
+    // Named js no-var:off map + tests rules key allowlist still pass if no-var is
+    // "harmonized" (tests invent no-var:off/error while js stays off, or js flips
+    // to error/warn while tests stay lean) — classic-script var posture vs fixture
+    // lint surface then drift while curly/no-undef asymmetries and each alone stay
+    // green. Lock the intentional omit-vs-off asymmetry as a dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules["no-var"]).toBe("off");
+    expect(jsBlock.rules["no-var"]).not.toBe("error");
+    expect(jsBlock.rules["no-var"]).not.toBe("warn");
+    expect(Object.prototype.hasOwnProperty.call(testsBlock.rules, "no-var")).toBe(
+      false
+    );
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["no-var"])
+    );
+  });
+});
+
+describe("eslint js↔tests prefer-const intentional asymmetry", () => {
+  test("production js keeps prefer-const:off while tests omit prefer-const entirely", () => {
+    // Named js prefer-const:off map + tests rules key allowlist / no-var asymmetry
+    // still pass if prefer-const is "harmonized" (tests invent prefer-const:off
+    // while js stays off, or js flips to error while tests stay lean) — classic-
+    // script const posture vs fixture lint surface then drift while no-var dual
+    // and each alone stay green. Lock the intentional omit-vs-off asymmetry.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules["prefer-const"]).toBe("off");
+    expect(jsBlock.rules["prefer-const"]).not.toBe("error");
+    expect(jsBlock.rules["prefer-const"]).not.toBe("warn");
+    expect(
+      Object.prototype.hasOwnProperty.call(testsBlock.rules, "prefer-const")
+    ).toBe(false);
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["prefer-const"])
+    );
+  });
+});
+
+describe("About when-you-call ↔ cta-band Give us a call absence dual honesty", () => {
+  test("About talk-to-Greg coexists with cta-band that omits Give us a call geography invite", () => {
+    // About↔map Give us a call + map↔band talk-through duals still pass if the
+    // band invents soft-boundary "Give us a call" geography copy while About
+    // keeps talk-to-Greg (or reverse: About invents Give us a call while the band
+    // keeps Request/talk-through) — owner-answer honesty vs mid-page conversion
+    // then steal map geography phrasing while each alone stays green. Lock that
+    // the band omits Give us a call while About stays talk-to-Greg.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Give us a call/i);
+
+    const band = indexHtml.match(
+      /class="cta-band"[\s\S]*?<div class="container">([\s\S]*?)<div class="cta-actions"/
+    );
+    expect(band).toBeTruthy();
+    const bandText = decodeBasicEntities(band[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(bandText).toMatch(/talk through the details/i);
+    expect(bandText).not.toMatch(/Give us a call/i);
+    expect(bandText).not.toMatch(/Not sure if you're in range/i);
+
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+
+    const combined = `${aboutText} ${bandText}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).not.toMatch(/Give us a call/i);
+    expect(mapLede).toMatch(/Give us a call/i);
+  });
+});
+
+describe("Playwright retries ↔ reuseExistingServer CI polarity inversion dual", () => {
+  test("retries stays stricter-in-CI while reuseExistingServer stays inverted !CI", () => {
+    // Dedicated retries / reuseExistingServer seams + forbidOnly↔retries polarity
+    // still pass if these two drift independently (retries stays CI?2:0 while
+    // reuseExistingServer becomes !!CI/true, or reuseExistingServer stays !CI
+    // while retries softens to constant 0) — CI then double-binds a shared server
+    // or loses retry hardening while forbidOnly polarity and each alone stay
+    // green. Lock retries stricter-in-CI against reuseExistingServer inversion.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(
+      /retries:\s*process\.env\.CI\s*\?\s*2\s*:\s*0\b/
+    );
+    expect(configSource).toMatch(
+      /reuseExistingServer:\s*!process\.env\.CI\b/
+    );
+    expect(configSource).not.toMatch(/retries:\s*0\b/);
+    expect(configSource).not.toMatch(/retries:\s*2\b/);
+    expect(configSource).not.toMatch(
+      /reuseExistingServer:\s*!!process\.env\.CI\b/
+    );
+    expect(configSource).not.toMatch(/reuseExistingServer:\s*true\b/);
+    expect(configSource).not.toMatch(/reuseExistingServer:\s*false\b/);
+    // Neighbor same-direction polarity stays intact so inversion cannot drift alone.
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+  });
+});
