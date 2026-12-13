@@ -15754,3 +15754,291 @@ describe("Playwright retries ↔ reuseExistingServer CI polarity inversion dual"
     expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
   });
 });
+
+describe("About when-you-call ↔ form-card Request intentional asymmetry dual", () => {
+  test("About keeps talk-to-Greg while form-card keeps Request a Free Quote heading", () => {
+    // About↔hero/band Request asymmetries + form Request heading locks still
+    // pass if About invents a Request/Get form CTA while the form heading softens
+    // to Call-only / Get (or reverse: About stays phone-owner-only while the form
+    // invents "Call required before quote") — owner-answer honesty vs lead-form
+    // Request heading then collapse while hero/band duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(aboutCopy[1]).not.toMatch(/href="contact\.html"/i);
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(String(formHeading).replace(/\s+/g, " ").trim());
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).not.toBe("Get a Free Quote");
+    expect(heading).not.toMatch(/^Call\b/i);
+
+    const combined = `${aboutText} ${heading}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(aboutText).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("hero Request a Free Quote ↔ Prefer phone-path dual honesty", () => {
+  test("hero Request CTA coexists with Prefer call-or-text phone fallback", () => {
+    // form Request↔Prefer + hero Call↔Prefer / Get↔Request duals still pass if
+    // hero invents Call-only / softens away from Request while Prefer stays
+    // call-or-text (or reverse: hero keeps Request while Prefer softens to
+    // email-only / ticket queue) — first-viewport quote path vs phone-first Prefer
+    // then split while form↔Prefer and each alone stay green.
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/^Call\b/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot/i);
+
+    const combined = `${heroLabel} ${noteText}`;
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /email only|open a support ticket|chatbot|call center/i
+    );
+  });
+});
+
+describe("area-map Give us a call ↔ hero Request intentional asymmetry dual", () => {
+  test("soft-boundary Give us a call invite stays distinct from hero Request CTA", () => {
+    // area-map call-only↔hero Request (structure) + Give us a call catalogs still
+    // pass if map lede invents Request/Get form copy while hero softens to
+    // Call-only (or reverse: map keeps Give us a call while hero invents
+    // "Give us a call" as its primary label) — soft-boundary geography invite vs
+    // first-viewport quote CTA then collapse while call-only dual alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+    expect(mapLede).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/^Give us a call/i);
+
+    const combined = `${mapLede} ${heroLabel}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(mapLede).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("eslint js↔tests no-console intentional asymmetry", () => {
+  test("production js keeps no-console:off while tests omit no-console entirely", () => {
+    // Named js no-console:off map + tests rules key allowlist / no-var duals still
+    // pass if no-console is "harmonized" (tests invent no-console:off/error while
+    // js stays off, or js flips to error/warn while tests stay lean) — classic-
+    // script console posture vs fixture lint surface then drift while
+    // no-var/prefer-const asymmetries and each alone stay green. Lock the
+    // intentional omit-vs-off asymmetry as a dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.rules["no-console"]).toBe("off");
+    expect(jsBlock.rules["no-console"]).not.toBe("error");
+    expect(jsBlock.rules["no-console"]).not.toBe("warn");
+    expect(
+      Object.prototype.hasOwnProperty.call(testsBlock.rules, "no-console")
+    ).toBe(false);
+    expect(Object.keys(testsBlock.rules).sort()).toEqual(
+      ["eqeqeq", "no-unused-vars"].sort()
+    );
+    expect(Object.keys(jsBlock.rules)).toEqual(
+      expect.arrayContaining(["no-console"])
+    );
+  });
+});
+
+describe("area-map Give us a call ↔ cta-band Request intentional asymmetry dual", () => {
+  test("soft-boundary Give us a call invite stays distinct from cta-band Request CTA", () => {
+    // area-map call-only↔band Request + Give us a call↔band talk-through duals
+    // still pass if map lede invents Request form copy while the band softens to
+    // Call-only / Get (or reverse: map keeps Give us a call while the band invents
+    // "Give us a call" as its primary label) — soft-boundary geography invite vs
+    // mid-page quote CTA then collapse while call-only dual alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+    expect(mapLede).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/^Give us a call/i);
+
+    const combined = `${mapLede} ${bandLabel}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(mapLede).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("cta-band Request a Free Quote ↔ Prefer phone-path dual honesty", () => {
+  test("cta-band Request CTA coexists with Prefer call-or-text phone fallback", () => {
+    // form Request↔Prefer + hero Request↔Prefer / band Call↔Prefer duals still
+    // pass if the band invents Call-only / softens away from Request while Prefer
+    // stays call-or-text (or reverse: band keeps Request while Prefer softens to
+    // email-only) — mid-page quote path vs phone-first Prefer then split while
+    // hero↔Prefer and form↔Prefer alone stay green.
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/^Call\b/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot/i);
+
+    const combined = `${bandLabel} ${noteText}`;
+    expect(combined).toMatch(/Free Quote/i);
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).not.toMatch(
+      /email only|open a support ticket|chatbot|call center/i
+    );
+  });
+});
+
+describe("area-map Give us a call ↔ form-card Request intentional asymmetry dual", () => {
+  test("soft-boundary Give us a call invite stays distinct from form Request heading", () => {
+    // area-map call-only↔form Request (anchors) + Give us a call / form heading
+    // locks still pass if map lede invents Request/Get form copy while the form
+    // heading softens to Call / Give us a call (or reverse) — soft-boundary
+    // geography invite vs lead-form Request heading then collapse while
+    // call-only↔form dual alone stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+    expect(mapLede).not.toMatch(/Request a Free Quote|Get a Free Quote|email us|chatbot/i);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Request a Free Quote/);
+
+    const formHeading = contactHtml.match(
+      /class="[^"]*\bcontact-form-card\b[^"]*"[\s\S]*?<h3>([\s\S]*?)<\/h3>/i
+    )?.[1];
+    expect(formHeading).toBeTruthy();
+    const heading = decodeBasicEntities(String(formHeading).replace(/\s+/g, " ").trim());
+    expect(heading).toBe("Request a Free Quote");
+    expect(heading).not.toBe("Get a Free Quote");
+    expect(heading).not.toMatch(/^Call\b/i);
+    expect(heading).not.toMatch(/^Give us a call/i);
+
+    const combined = `${mapLede} ${heading}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("eslint js↔playwright rules intentional asymmetry", () => {
+  test("production js keeps a rules map while playwright.config block omits rules entirely", () => {
+    // js rules catalog + playwright languageOptions-only seam still pass if the
+    // blocks are "harmonized" (playwright invents empty rules:{} / mirrors js
+    // no-console:off while js softens or drops its rules map, or reverse) —
+    // classic-script rule posture vs config-only lint surface then drift while
+    // each block alone can stay green. Lock the intentional rules-vs-omit dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const pwBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.includes("playwright.config.js")
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(pwBlock).toBeTruthy();
+    expect(jsBlock.rules).toEqual(
+      expect.objectContaining({
+        "no-console": "off",
+        "no-var": "off",
+        "prefer-const": "off",
+        "no-undef": "error",
+      })
+    );
+    expect(Object.keys(jsBlock).sort()).toEqual(["files", "languageOptions", "rules"]);
+    expect(pwBlock.rules).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(pwBlock, "rules")).toBe(false);
+    expect(Object.keys(pwBlock).sort()).toEqual(["files", "languageOptions"]);
+    expect(pwBlock).not.toHaveProperty("plugins");
+  });
+});
