@@ -16042,3 +16042,280 @@ describe("eslint js↔playwright rules intentional asymmetry", () => {
     expect(pwBlock).not.toHaveProperty("plugins");
   });
 });
+
+describe("About when-you-call ↔ nav Get intentional asymmetry dual", () => {
+  test("About keeps talk-to-Greg while sticky nav keeps Get a Free Quote", () => {
+    // About↔hero/band/form Request asymmetries + exact nav Get locks still pass
+    // if About invents a sticky-style Get/Request CTA while nav softens to Call
+    // Now / talk-to-Greg (or reverse: About stays phone-owner-only while sticky
+    // invents "talk to Greg" as its primary label) — owner-answer honesty vs
+    // chrome quote voice then collapse while Request duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+    expect(aboutCopy[1]).not.toMatch(/href="contact\.html"/i);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(/^Call\b/i);
+    expect(navLabel).not.toMatch(/talk to Greg/i);
+
+    const combined = `${aboutText} ${navLabel}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(aboutText).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("area-map Give us a call ↔ nav Get intentional asymmetry dual", () => {
+  test("soft-boundary Give us a call invite stays distinct from sticky Get CTA", () => {
+    // area-map call-only↔nav Get (structure) + Give us a call↔Request duals still
+    // pass if map lede invents Get/Request form copy while sticky softens to
+    // Call / Give us a call (or reverse: map keeps Give us a call while sticky
+    // invents "Give us a call" as its primary label) — soft-boundary geography
+    // invite vs chrome quote voice then collapse while call-only↔nav dual alone
+    // stays green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+    expect(mapLede).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+    expect(mapCard[1]).not.toMatch(/Get a Free Quote/);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(/^Give us a call/i);
+    expect(navLabel).not.toMatch(/^Call\b/i);
+
+    const combined = `${mapLede} ${navLabel}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(mapLede).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("Prefer phone-path ↔ Send Message dual honesty", () => {
+  test("Prefer call-or-text fallback coexists with Send Message submit action", () => {
+    // Prefer exact invite + Send Message submit locks / Request↔Send Message /
+    // Get↔Send Message duals still pass if Prefer softens to email-only while
+    // submit stays Send Message (or reverse: Prefer stays call-or-text while
+    // submit invents Call Now / Prefer phrasing) — phone-first escape hatch vs
+    // form submit action then collapse while each alone stays green.
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/email only|open a support ticket|chatbot|Send Message/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Call or text|Prefer to talk|Get a Free Quote|Request a Free Quote/i);
+
+    const combined = `${noteText} ${submitLabel}`;
+    expect(combined).toMatch(/Call or text/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(combined).not.toMatch(
+      /email only|open a support ticket|chatbot|call center/i
+    );
+  });
+});
+
+describe("hero Request ↔ Send Message intentional asymmetry dual", () => {
+  test("hero Request a Free Quote stays distinct from Send Message submit label", () => {
+    // Exact hero Request + Send Message locks / form Request↔Send Message /
+    // Get↔Send Message duals still pass if hero invents Send Message while
+    // submit keeps Send Message (or reverse: hero keeps Request while submit
+    // invents Request a Free Quote) — first-viewport quote CTA vs form submit
+    // action then collapse while form↔Send Message alone stays green.
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toBe("Send Message");
+    expect(heroLabel).not.toBe("Get a Free Quote");
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toBe(heroLabel);
+    expect(submitLabel).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+
+    expect(`${heroLabel} ${submitLabel}`).toMatch(/Request a Free Quote/);
+    expect(`${heroLabel} ${submitLabel}`).toMatch(/Send Message/);
+  });
+});
+
+describe("cta-band Request ↔ Send Message intentional asymmetry dual", () => {
+  test("cta-band Request a Free Quote stays distinct from Send Message submit label", () => {
+    // Exact band Request + Send Message locks / hero Request↔Send Message /
+    // form Request↔Send Message duals still pass if the band invents Send
+    // Message while submit keeps Send Message (or reverse: band keeps Request
+    // while submit invents Request a Free Quote) — mid-page quote CTA vs form
+    // submit action then collapse while hero↔Send Message alone stays green.
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toBe("Send Message");
+    expect(bandLabel).not.toBe("Get a Free Quote");
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toBe(bandLabel);
+    expect(submitLabel).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+
+    expect(`${bandLabel} ${submitLabel}`).toMatch(/Request a Free Quote/);
+    expect(`${bandLabel} ${submitLabel}`).toMatch(/Send Message/);
+  });
+});
+
+describe("eslint js↔tests ecmaVersion intentional asymmetry", () => {
+  test("production js stays ecmaVersion 2019 while tests stay 2022", () => {
+    // Combined sourceType+ecmaVersion dual + tests↔playwright 2022 equality
+    // still pass if js/tests ecmaVersions are "harmonized" (js rises to 2022
+    // while tests stay 2022, or tests drop to 2019 while js stays 2019) —
+    // classic-script parser ceiling vs modern fixture syntax then drift while
+    // sourceType asymmetry and tests↔playwright equality alone stay green.
+    // Lock the intentional 2019↔2022 asymmetry as a dedicated dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.languageOptions.ecmaVersion).toBe(2019);
+    expect(testsBlock.languageOptions.ecmaVersion).toBe(2022);
+    expect(jsBlock.languageOptions.ecmaVersion).not.toBe(
+      testsBlock.languageOptions.ecmaVersion
+    );
+    expect(jsBlock.languageOptions.ecmaVersion).not.toBe(2022);
+    expect(testsBlock.languageOptions.ecmaVersion).not.toBe(2019);
+    expect(jsBlock.languageOptions.sourceType).toBe("script");
+    expect(testsBlock.languageOptions.sourceType).toBe("commonjs");
+  });
+});
+
+describe("eslint js↔playwright ecmaVersion intentional asymmetry", () => {
+  test("production js stays ecmaVersion 2019 while playwright.config stays 2022", () => {
+    // js↔tests ecmaVersion asymmetry + tests↔playwright 2022 equality still
+    // pass if js/playwright ecmaVersions are "harmonized" (js rises to 2022
+    // while playwright stays 2022, or playwright drops to 2019 while js stays
+    // 2019) — classic-script parser ceiling vs config-module syntax then drift
+    // while js↔tests and tests↔playwright alone stay green. Lock the
+    // intentional 2019↔2022 asymmetry as a dedicated dual.
+    const eslintConfig = require(path.join(root, "eslint.config.js"));
+    const jsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.some((file) => file.includes("js/"))
+    );
+    const pwBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) && block.files.includes("playwright.config.js")
+    );
+    const testsBlock = eslintConfig.find(
+      (block) =>
+        Array.isArray(block.files) &&
+        block.files.some((file) => file.includes("tests/"))
+    );
+    expect(jsBlock).toBeTruthy();
+    expect(pwBlock).toBeTruthy();
+    expect(testsBlock).toBeTruthy();
+    expect(jsBlock.languageOptions.ecmaVersion).toBe(2019);
+    expect(pwBlock.languageOptions.ecmaVersion).toBe(2022);
+    expect(jsBlock.languageOptions.ecmaVersion).not.toBe(
+      pwBlock.languageOptions.ecmaVersion
+    );
+    expect(pwBlock.languageOptions.ecmaVersion).toBe(
+      testsBlock.languageOptions.ecmaVersion
+    );
+    expect(jsBlock.languageOptions.sourceType).toBe("script");
+    expect(pwBlock.languageOptions.sourceType).toBe("commonjs");
+  });
+});
+
+describe("Playwright workers absence ↔ fullyParallel coexistence dual", () => {
+  test("fullyParallel true coexists with omitted workers (no serializing override)", () => {
+    // fullyParallel exact-true seam + workers absence dedicated seam still pass
+    // if workers:1 / CI ternary appears while fullyParallel stays true (or
+    // reverse: workers stay omitted while fullyParallel flips false / CI
+    // ternary) — parallel e2e then serializes or oversubscribes while each
+    // seam alone stays green. Lock the intentional omit-beside-true dual.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    expect(configSource).not.toMatch(/^\s{2}workers\s*:/m);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*1\b/);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/\bworkers\s*:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(
+      /\bworkers\s*:\s*process\.env\.CI\s*\?\s*1\s*:\s*/
+    );
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(expect.arrayContaining(["fullyParallel"]));
+    expect(keys).not.toEqual(expect.arrayContaining(["workers"]));
+  });
+});
