@@ -16319,3 +16319,283 @@ describe("Playwright workers absence ↔ fullyParallel coexistence dual", () => 
     expect(keys).not.toEqual(expect.arrayContaining(["workers"]));
   });
 });
+
+describe("About when-you-call ↔ Send Message intentional asymmetry dual", () => {
+  test("About talk-to-Greg phone-owner claim stays distinct from Send Message submit", () => {
+    // About↔nav Get / About↔form Request / Prefer↔Send Message duals still pass
+    // if About invents Send Message submit voice while the button keeps Send
+    // Message (or reverse: About keeps when-you-call while submit invents talk
+    // to Greg / Call Now) — owner-answer honesty vs form submit action then
+    // collapse while Get/Request duals alone stay green.
+    const aboutCopy = indexHtml.match(
+      /class="about-copy"[\s\S]*?<h2>\s*Meet Greg Felton\s*<\/h2>([\s\S]*?)<ul class="value-list"/
+    );
+    expect(aboutCopy).toBeTruthy();
+    const aboutText = decodeBasicEntities(aboutCopy[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(aboutText).toMatch(/when you call, you talk to Greg/i);
+    expect(aboutText).not.toMatch(/Send Message/i);
+    expect(aboutText).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/talk to Greg|when you call|Call or text/i);
+    expect(submitLabel).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    const combined = `${aboutText} ${submitLabel}`;
+    expect(combined).toMatch(/talk to Greg/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(aboutText).not.toMatch(/Send Message/);
+  });
+});
+
+describe("area-map Give us a call ↔ Send Message intentional asymmetry dual", () => {
+  test("soft-boundary Give us a call invite stays distinct from Send Message submit", () => {
+    // Give us a call↔Request/Get/Prefer duals + Send Message submit lock still
+    // pass if map lede invents Send Message while submit stays Send Message (or
+    // reverse: map keeps Give us a call while submit invents Give us a call /
+    // Call Now) — soft-boundary geography invite vs form submit action then
+    // collapse while Request/Get duals alone stay green.
+    const mapCard = indexHtml.match(/class="area-map-card"[^>]*>([\s\S]*?)<\/div>/);
+    expect(mapCard).toBeTruthy();
+    const mapLede = decodeBasicEntities(
+      mapCard[1].match(/<p>\s*([\s\S]*?)\s*<\/p>/)[1]
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(mapLede).toMatch(/^Give us a call/i);
+    expect(mapLede).not.toMatch(/Send Message/i);
+    expect(mapLede).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+    expect(mapCard[1]).not.toMatch(/href="contact\.html"/);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/^Give us a call/i);
+    expect(submitLabel).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    const combined = `${mapLede} ${submitLabel}`;
+    expect(combined).toMatch(/Give us a call/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(mapLede).not.toMatch(/Send Message/);
+  });
+});
+
+describe("nav-cta Get a Free Quote ↔ Prefer phone-path dual honesty", () => {
+  test("sticky Get a Free Quote coexists with Prefer call-or-text phone escape hatch", () => {
+    // Get↔Send Message / Prefer↔Send Message / Get↔Request duals still pass if
+    // sticky softens to Prefer/call-only while Prefer stays call-or-text (or
+    // reverse: sticky keeps Get while Prefer becomes email-only / drops tel) —
+    // chrome quote voice vs phone-first escape hatch then collapse while each
+    // Send Message dual alone stays green.
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toMatch(/Prefer to talk|Call or text/i);
+    expect(navLabel).not.toBe("Send Message");
+    expect(navLabel).not.toBe("Request a Free Quote");
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/Get a Free Quote|Send Message|email only|chatbot/i);
+
+    const combined = `${navLabel} ${noteText}`;
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(combined).toMatch(/Call or text/i);
+    expect(navLabel).not.toMatch(/Call or text/i);
+  });
+});
+
+describe("Call or text anytime ↔ Send Message dual honesty", () => {
+  test("sidebar anytime phone cue coexists with Send Message submit action", () => {
+    // Prefer↔anytime / About↔anytime / Give us a call↔anytime + Send Message
+    // submit locks still pass if anytime softens to business-hours-only /
+    // email-only while submit stays Send Message (or reverse: anytime stays
+    // while submit invents Call anytime) — always-available phone chrome vs
+    // form submit action then collapse while Prefer duals alone stay green.
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/Send Message|business hours only|email only/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Call or text|anytime|Prefer to talk/i);
+
+    const combined = `${anytime[1]} ${submitLabel}`;
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(combined).toMatch(/Send Message/);
+    expect(combined).not.toMatch(/business hours only|email only|leave a voicemail/i);
+  });
+});
+
+describe("Direct communication ↔ Send Message dual honesty", () => {
+  test("About Direct no-middlemen claim coexists with Send Message submit action", () => {
+    // Direct↔Prefer/anytime/Greg duals + Send Message submit lock still pass if
+    // Direct invents form-submit / ticket-queue voice while submit stays Send
+    // Message (or reverse: Direct stays no-middlemen while submit invents
+    // Direct communication) — owner-direct About trust vs form submit action
+    // then collapse while Prefer duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) => /Direct communication/i.test(item.title));
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/);
+    expect(direct.body).toMatch(/no middlemen, no runaround/);
+    expect(direct.body).not.toMatch(/Send Message|account manager|intake team/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Direct communication|no middlemen|Greg personally/i);
+
+    const combined = `${direct.title} ${direct.body} ${submitLabel}`;
+    expect(combined).toMatch(/Direct communication/);
+    expect(combined).toMatch(/Send Message/);
+    expect(combined).not.toMatch(/account manager|intake team|dispatch desk|email only/i);
+  });
+});
+
+describe("form Greg follow-up ↔ Send Message dual honesty", () => {
+  test("Greg will follow up form lede coexists with Send Message submit action", () => {
+    // Greg↔Prefer/Direct duals + form Request↔Send Message / Get↔Send Message
+    // still pass if the form lede invents Send Message while submit stays Send
+    // Message (or reverse: Greg follow-up stays while submit invents follow-up
+    // phrasing) — owner follow-up promise vs submit action voice then collapse
+    // while heading↔Send Message alone stays green.
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(formCard).toBeTruthy();
+    const formLede = decodeBasicEntities(formCard[2]).replace(/\s+/g, " ").trim();
+    expect(formLede).toBe(
+      "Fill out the form below and Greg will follow up directly to discuss your project."
+    );
+    expect(formLede).toMatch(/Greg will follow up directly/i);
+    expect(formLede).not.toMatch(/Send Message/i);
+    expect(formLede).not.toMatch(/account manager|intake team|ticket queue/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/follow up|Greg will|discuss your project/i);
+
+    const combined = `${formLede} ${submitLabel}`;
+    expect(combined).toMatch(/Greg will follow up directly/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(formLede).not.toMatch(/Send Message/);
+  });
+});
+
+describe("contact page-hero Tell Greg SLA ↔ Send Message dual honesty", () => {
+  test("Tell Greg one-business-day hero coexists with Send Message submit action", () => {
+    // page-hero↔Prefer/Greg/Not-sure-yet duals + Send Message submit lock still
+    // pass if the hero invents Send Message CTA voice while submit stays Send
+    // Message (or reverse: Tell Greg SLA stays while submit invents SLA /
+    // free-quote phrasing) — contact landing promise vs submit action then
+    // collapse while Prefer duals alone stay green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(/Send Message/i);
+    expect(heroLede).not.toMatch(
+      /instant reply|same-hour email|chatbot|finished plans required/i
+    );
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Tell Greg|one business day|free quote/i);
+
+    const combined = `${heroLede} ${submitLabel}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(heroLede).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Playwright fullyParallel ↔ forbidOnly coexistence dual", () => {
+  test("fullyParallel true coexists with forbidOnly !!process.env.CI", () => {
+    // fullyParallel exact-true seam (forbidOnly only as neighbor) + forbidOnly
+    // dedicated seam + forbidOnly↔retries polarity still pass if either drifts
+    // alone (fullyParallel:false / CI ternary while forbidOnly stays !!CI, or
+    // forbidOnly:true|false|!CI while fullyParallel stays true) — parallel local
+    // posture vs CI test.only hardening then split while each seam alone stays
+    // green. Lock the intentional true↔!!CI coexistence dual.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    expect(configSource).toMatch(/forbidOnly:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*false\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*true\b/);
+    expect(configSource).not.toMatch(/forbidOnly:\s*process\.env\.CI\s*\?/);
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(expect.arrayContaining(["fullyParallel", "forbidOnly"]));
+  });
+});
