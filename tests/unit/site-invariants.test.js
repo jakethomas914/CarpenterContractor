@@ -16893,3 +16893,303 @@ describe("form Greg follow-up ↔ nav Get intentional asymmetry dual", () => {
     expect(formLede).not.toMatch(/Get a Free Quote/);
   });
 });
+
+describe("Direct communication ↔ form Request intentional asymmetry dual", () => {
+  test("Direct no-middlemen claim stays distinct from form Request heading", () => {
+    // Direct↔Send Message / Direct↔nav Get / form Request↔Send Message duals
+    // still pass if Direct invents Request / free-quote heading voice while the
+    // form softens to Direct / no-middlemen (or reverse: Direct stays while form
+    // invents "Direct communication" as its Request heading) — About trust claim
+    // vs lead-form Request heading then collapse while Send Message duals alone
+    // stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) => /Direct communication/i.test(item.title));
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/);
+    expect(direct.body).toMatch(/no middlemen, no runaround/);
+    expect(direct.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(/Direct communication|no middlemen|Greg personally/i);
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${direct.title} ${direct.body} ${formHeading}`;
+    expect(combined).toMatch(/Direct communication/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(direct.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Call or text anytime ↔ hero Request intentional asymmetry dual", () => {
+  test("sidebar anytime phone cue stays distinct from hero Request CTA", () => {
+    // anytime↔form Request / anytime↔Send Message / hero Request↔Prefer duals
+    // still pass if anytime invents Request / free-quote CTA voice while hero
+    // softens to Call anytime (or reverse: anytime stays while hero invents
+    // "Call or text anytime" as its primary label) — always-available phone
+    // chrome vs first-viewport quote CTA then collapse while form Request duals
+    // alone stay green.
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/Request a Free Quote|Get a Free Quote|Send Message/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/Call or text|anytime|Prefer to talk/i);
+
+    const combined = `${anytime[1]} ${heroLabel}`;
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(anytime[1]).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Call or text anytime ↔ cta-band Request intentional asymmetry dual", () => {
+  test("sidebar anytime phone cue stays distinct from cta-band Request CTA", () => {
+    // anytime↔hero Request / anytime↔form Request / band Request↔Prefer duals
+    // still pass if anytime invents Request CTA voice while the band softens to
+    // Call anytime (or reverse: anytime stays while the band invents "Call or
+    // text anytime" as its primary label) — always-available phone chrome vs
+    // mid-page quote CTA then collapse while hero Request dual alone stays green.
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/Request a Free Quote|Get a Free Quote|Send Message/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/Call or text|anytime|Prefer to talk/i);
+
+    const combined = `${anytime[1]} ${bandLabel}`;
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(anytime[1]).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("form Greg follow-up ↔ Call or text anytime dual honesty", () => {
+  test("Greg will follow up form lede coexists with sidebar Call or text anytime", () => {
+    // Greg↔Prefer/Direct/Send Message + anytime↔form Request / Prefer↔anytime
+    // duals still pass if the form lede invents Call anytime voice while
+    // anytime stays (or reverse: Greg follow-up stays while anytime invents
+    // "Greg will follow up" / form-reply phrasing) — owner follow-up promise vs
+    // always-available phone chrome then collapse while Prefer duals alone stay
+    // green.
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(formCard).toBeTruthy();
+    const formLede = decodeBasicEntities(formCard[2]).replace(/\s+/g, " ").trim();
+    expect(formLede).toBe(
+      "Fill out the form below and Greg will follow up directly to discuss your project."
+    );
+    expect(formLede).toMatch(/Greg will follow up directly/i);
+    expect(formLede).not.toMatch(/Call or text anytime|business hours only|email only/i);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/follow up|Greg will|discuss your project/i);
+
+    const combined = `${formLede} ${anytime[1]}`;
+    expect(combined).toMatch(/Greg will follow up directly/i);
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(formLede).not.toMatch(/Call or text anytime/);
+  });
+});
+
+describe("Clear pricing ↔ Send Message dual honesty", () => {
+  test("About Clear pricing trust bullet coexists with Send Message submit action", () => {
+    // Clear pricing↔free-quote dual + Send Message submit locks still pass if
+    // Clear pricing invents Send Message / ticket-queue voice while submit stays
+    // Send Message (or reverse: Clear pricing stays while submit invents Clear
+    // pricing / hidden-fee phrasing) — About pricing honesty vs form submit
+    // action then collapse while free-quote dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toMatch(/Respect for your home/i);
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/Send Message|hidden fees|financing required/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Clear pricing|clean job site|Respect for your home/i);
+
+    const combined = `${pricing.title} ${pricing.body} ${submitLabel}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(pricing.body).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Clear pricing ↔ form Request intentional asymmetry dual", () => {
+  test("About Clear pricing trust bullet stays distinct from form Request heading", () => {
+    // Clear pricing↔free-quote / Clear pricing↔Send Message + form Request↔Send
+    // Message duals still pass if Clear pricing invents Request / free-quote
+    // heading voice while the form softens to Clear pricing (or reverse: Clear
+    // pricing stays while form invents "Clear pricing" as its Request heading)
+    // — About pricing honesty vs lead-form Request heading then collapse while
+    // free-quote dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(pricing).toBeTruthy();
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(/Clear pricing|clean job site|Respect for your home/i);
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${pricing.body} ${formHeading}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(pricing.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Prefer phone-path dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Prefer call-or-text phone fallback", () => {
+    // Prefer↔one-business-day SLA dual + Tell Greg↔Send Message / Prefer↔Send
+    // Message duals still pass if the hero invents Prefer / Call-or-text voice
+    // while Prefer stays (or reverse: Tell Greg stays while Prefer invents Tell
+    // Greg / one-business-day phrasing) — contact landing Tell Greg promise vs
+    // phone-first Prefer then collapse while SLA-only Prefer dual alone stays
+    // green. Lock the Tell Greg↔Prefer dual beyond the SLA coexistence seam.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(/Prefer to talk|Call or text 239/i);
+    expect(heroBlock[0]).not.toMatch(/href="tel:/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/Tell Greg|one business day|usually within/i);
+
+    const combined = `${heroLede} ${noteText}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(heroLede).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("Playwright fullyParallel ↔ reuseExistingServer coexistence dual", () => {
+  test("fullyParallel true coexists with reuseExistingServer !process.env.CI", () => {
+    // fullyParallel↔forbidOnly / fullyParallel↔retries + reuseExistingServer
+    // dedicated / retries↔reuseExistingServer inversion still pass if either
+    // drifts alone (fullyParallel:false / CI ternary while reuseExistingServer
+    // stays !CI, or reuseExistingServer:true|!!CI while fullyParallel stays
+    // true) — parallel local posture vs CI-fresh webServer then split while
+    // each seam alone stays green. Lock the intentional true↔!CI coexistence.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    expect(configSource).toMatch(/reuseExistingServer:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/reuseExistingServer:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/reuseExistingServer:\s*true\b/);
+    expect(configSource).not.toMatch(/reuseExistingServer:\s*false\b/);
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(expect.arrayContaining(["fullyParallel", "webServer"]));
+    expect(body[1]).toMatch(/reuseExistingServer:\s*!process\.env\.CI\b/);
+  });
+});
