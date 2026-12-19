@@ -17512,3 +17512,324 @@ describe("Direct communication ↔ cta-band Request intentional asymmetry dual",
     expect(direct.body).not.toMatch(/Request a Free Quote/);
   });
 });
+
+describe("Clear pricing ↔ hero Request intentional asymmetry dual", () => {
+  test("About Clear pricing trust bullet stays distinct from hero Request CTA", () => {
+    // Clear pricing↔form Request / Clear pricing↔nav Get / hero Request↔Prefer
+    // duals still pass if Clear pricing invents Request CTA voice while hero
+    // softens to Clear pricing / hidden-fee phrasing (or reverse: Clear pricing
+    // stays while hero invents "Clear pricing" as its primary label) — About
+    // pricing honesty vs first-viewport quote CTA then collapse while form
+    // Request duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(pricing).toBeTruthy();
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/Clear pricing|clean job site|Respect for your home/i);
+
+    const combined = `${pricing.body} ${heroLabel}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(pricing.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Clear pricing ↔ cta-band Request intentional asymmetry dual", () => {
+  test("About Clear pricing trust bullet stays distinct from cta-band Request CTA", () => {
+    // Clear pricing↔hero Request / Clear pricing↔form Request / band Request↔Prefer
+    // duals still pass if Clear pricing invents Request CTA voice while the band
+    // softens to Clear pricing (or reverse: Clear pricing stays while the band
+    // invents "Clear pricing" as its primary label) — About pricing honesty vs
+    // mid-page quote CTA then collapse while hero Request dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(pricing).toBeTruthy();
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/Clear pricing|clean job site|Respect for your home/i);
+
+    const combined = `${pricing.body} ${bandLabel}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(pricing.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Careful craftsmanship ↔ Send Message dual honesty", () => {
+  test("About Careful craftsmanship claim coexists with Send Message submit action", () => {
+    // Careful↔services-lede dual + Send Message submit locks still pass if
+    // Careful invents Send Message / ticket-queue voice while submit stays Send
+    // Message (or reverse: Careful stays while submit invents Careful /
+    // delegated-crew phrasing) — About craftsmanship honesty vs form submit
+    // action then collapse while services-lede dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(careful.body).not.toMatch(/Send Message|ticket queue|crew of/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const combined = `${careful.title} ${careful.body} ${submitLabel}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(careful.body).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Careful craftsmanship ↔ Prefer phone-path dual honesty", () => {
+  test("About Careful craftsmanship claim coexists with Prefer call-or-text phone fallback", () => {
+    // Careful↔Send Message / Careful↔services-lede + Prefer↔Send Message duals
+    // still pass if Careful invents Prefer / Call-or-text voice while Prefer
+    // stays (or reverse: Careful stays while Prefer invents Careful /
+    // delegated-crew phrasing) — About craftsmanship honesty vs phone-first
+    // Prefer then collapse while Send Message dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).not.toMatch(/Prefer to talk|Call or text 239/i);
+    expect(valueList[0]).not.toMatch(/href="tel:/i);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const combined = `${careful.title} ${careful.body} ${noteText}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/i);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(careful.body).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("form Greg follow-up ↔ cta-band Request intentional asymmetry dual", () => {
+  test("Greg will follow up form lede stays distinct from cta-band Request CTA", () => {
+    // Greg↔hero Request / Greg↔nav Get / band Request↔Prefer duals still pass
+    // if the form lede invents Request CTA voice while the band softens to Greg
+    // follow-up phrasing (or reverse: Greg follow-up stays while the band
+    // invents "Greg will follow up" as its primary label) — owner follow-up
+    // promise vs mid-page quote CTA then collapse while hero Request dual alone
+    // stays green.
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(formCard).toBeTruthy();
+    const formLede = decodeBasicEntities(formCard[2]).replace(/\s+/g, " ").trim();
+    expect(formLede).toBe(
+      "Fill out the form below and Greg will follow up directly to discuss your project."
+    );
+    expect(formLede).toMatch(/Greg will follow up directly/i);
+    expect(formLede).not.toMatch(/Get a Free Quote|Request a Free Quote/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/follow up|Greg will|discuss your project/i);
+
+    const combined = `${formLede} ${bandLabel}`;
+    expect(combined).toMatch(/Greg will follow up directly/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(formLede).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Prompt Reliable Scheduling ↔ form Request intentional asymmetry dual", () => {
+  test("Prompt scheduling trust claim stays distinct from form Request heading", () => {
+    // Prompt↔Send Message / Prompt↔nav Get / form Request↔Send Message duals
+    // still pass if Prompt invents Request / free-quote heading voice while the
+    // form softens to Prompt scheduling (or reverse: Prompt stays while form
+    // invents "Prompt, Reliable Scheduling" as its Request heading) — trust
+    // scheduling honesty vs lead-form Request heading then collapse while Send
+    // Message duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(/Prompt|Reliable Scheduling|24\s*\/?\s*7/i);
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${trustClaims.join(" ")} ${formHeading}`;
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Respect for your home ↔ Send Message dual honesty", () => {
+  test("Respect title trust bullet coexists with Send Message submit action", () => {
+    // Respect↔anytime dual + Clear pricing body↔Send Message duals still pass
+    // if the Respect title invents Send Message / ticket-queue voice while
+    // submit stays Send Message (or reverse: Respect title stays while submit
+    // invents "Respect for your home" / clean-job-site phrasing) — About
+    // respect claim vs form submit action then collapse while Clear pricing
+    // body duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(respect.title).not.toMatch(/Send Message/i);
+    expect(respect.body).not.toMatch(/Send Message|ticket queue|hidden fees/i);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Respect for your home|Clear pricing|clean job site/i);
+
+    const combined = `${respect.title} ${respect.body} ${submitLabel}`;
+    expect(combined).toMatch(/Respect for your home/i);
+    expect(combined).toMatch(/Send Message/);
+    expect(respect.title).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Playwright fullyParallel ↔ testDir coexistence dual", () => {
+  test("fullyParallel true coexists with testDir exactly ./tests/e2e", () => {
+    // fullyParallel↔forbidOnly/retries/reuseExistingServer + testDir dedicated
+    // seam still pass if either drifts alone (fullyParallel:false / CI ternary
+    // while testDir stays ./tests/e2e, or testDir softens to tests/ / unit /
+    // integration while fullyParallel stays true) — parallel posture vs e2e
+    // discovery root then split while each seam alone stays green. Lock the
+    // intentional true↔./tests/e2e coexistence.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    expect(configSource).toMatch(/testDir:\s*["']\.\/tests\/e2e["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']tests\/e2e["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests\/unit["']/);
+    expect(configSource).not.toMatch(/testDir:\s*["']\.\/tests\/integration["']/);
+    expect(fs.existsSync(path.join(root, "tests", "e2e"))).toBe(true);
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(expect.arrayContaining(["fullyParallel", "testDir"]));
+  });
+});
