@@ -18176,3 +18176,337 @@ describe("Careful craftsmanship ↔ form Request intentional asymmetry dual", ()
     expect(careful.body).not.toMatch(/Request a Free Quote/);
   });
 });
+
+describe("Careful craftsmanship ↔ hero Request intentional asymmetry dual", () => {
+  test("About Careful craftsmanship claim stays distinct from hero Request CTA", () => {
+    // Careful↔form Request / Careful↔nav Get / Clear pricing↔hero Request duals
+    // still pass if Careful invents Request CTA voice while hero softens to
+    // Careful / delegated-crew phrasing (or reverse: Careful stays while hero
+    // invents "Careful craftsmanship" as its primary label) — About
+    // craftsmanship honesty vs first-viewport quote CTA then collapse while
+    // form Request dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const combined = `${careful.title} ${careful.body} ${heroLabel}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(careful.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Careful craftsmanship ↔ cta-band Request intentional asymmetry dual", () => {
+  test("About Careful craftsmanship claim stays distinct from cta-band Request CTA", () => {
+    // Careful↔hero Request / Careful↔form Request / band Request↔Prefer duals
+    // still pass if Careful invents Request CTA voice while the band softens to
+    // Careful / delegated-crew phrasing (or reverse: Careful stays while the
+    // band invents "Careful craftsmanship" as its primary label) — About
+    // craftsmanship honesty vs mid-page quote CTA then collapse while hero
+    // Request dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const combined = `${careful.title} ${careful.body} ${bandLabel}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(careful.body).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Respect for your home ↔ form Request intentional asymmetry dual", () => {
+  test("Respect title trust bullet stays distinct from form Request heading", () => {
+    // Respect↔Send Message / Respect↔Prefer / Clear pricing↔form Request duals
+    // still pass if the Respect title invents Request / free-quote heading voice
+    // while the form softens to Respect / clean-job-site phrasing (or reverse:
+    // Respect title stays while form invents "Respect for your home" as its
+    // Request heading) — About respect claim vs lead-form Request heading then
+    // collapse while Clear pricing body↔form Request alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(respect.title).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(respect.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(/Respect for your home|Clear pricing|clean job site/i);
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${respect.title} ${respect.body} ${formHeading}`;
+    expect(combined).toMatch(/Respect for your home/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(respect.title).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Respect for your home ↔ hero Request intentional asymmetry dual", () => {
+  test("Respect title trust bullet stays distinct from hero Request CTA", () => {
+    // Respect↔form Request / Respect↔nav Get / Clear pricing↔hero Request duals
+    // still pass if the Respect title invents Request CTA voice while hero
+    // softens to Respect / clean-job-site phrasing (or reverse: Respect title
+    // stays while hero invents "Respect for your home" as its primary label) —
+    // About respect claim vs first-viewport quote CTA then collapse while Clear
+    // pricing body↔hero Request alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(respect.title).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(respect.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/Respect for your home|Clear pricing|clean job site/i);
+
+    const combined = `${respect.title} ${respect.body} ${heroLabel}`;
+    expect(combined).toMatch(/Respect for your home/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(respect.title).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Respect for your home ↔ cta-band Request intentional asymmetry dual", () => {
+  test("Respect title trust bullet stays distinct from cta-band Request CTA", () => {
+    // Respect↔hero Request / Respect↔form Request / Clear pricing↔band Request
+    // duals still pass if the Respect title invents Request CTA voice while the
+    // band softens to Respect / clean-job-site phrasing (or reverse: Respect
+    // title stays while the band invents "Respect for your home" as its primary
+    // label) — About respect claim vs mid-page quote CTA then collapse while
+    // Clear pricing body↔band Request alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) => /Respect for your home/i.test(item.title));
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(respect.title).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(respect.body).not.toMatch(/Request a Free Quote|Get a Free Quote/i);
+    expect(valueList[0]).not.toMatch(/href="contact\.html"/i);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/Respect for your home|Clear pricing|clean job site/i);
+
+    const combined = `${respect.title} ${respect.body} ${bandLabel}`;
+    expect(combined).toMatch(/Respect for your home/i);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(respect.title).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Playwright fullyParallel ↔ reporter coexistence dual", () => {
+  test("fullyParallel true coexists with exact [[\"list\"]] reporter", () => {
+    // fullyParallel↔forbidOnly/retries/reuseExistingServer/testDir/trace +
+    // reporter exact [["list"]] allowlist still pass if either drifts alone
+    // (fullyParallel:false / CI ternary while reporter stays [["list"]], or
+    // reporter softens to string "list" / grows html|json|junit while
+    // fullyParallel stays true) — parallel posture vs lean CI log reporter then
+    // split while each seam alone stays green. Lock the intentional
+    // true↔[["list"]] coexistence.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    const reporterLiteral = configSource.match(
+      /reporter:\s*(\[[\s\S]*?\])\s*,/
+    )?.[1];
+    expect(reporterLiteral).toBeTruthy();
+    const normalized = reporterLiteral.replace(/\s+/g, "");
+    expect(normalized).toBe('[["list"]]');
+    expect(configSource).not.toMatch(/reporter:\s*["']list["']/);
+    expect(normalized).not.toMatch(/html|json|junit|dot|line|github/);
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(expect.arrayContaining(["fullyParallel", "reporter"]));
+  });
+});
+
+describe("Prompt Reliable Scheduling ↔ hero Request intentional asymmetry dual", () => {
+  test("Prompt scheduling trust claim stays distinct from hero Request CTA", () => {
+    // Prompt↔form Request / Prompt↔nav Get / Clear pricing↔hero Request duals
+    // still pass if Prompt invents Request CTA voice while hero softens to
+    // Prompt scheduling (or reverse: Prompt stays while hero invents "Prompt,
+    // Reliable Scheduling" as its primary label) — trust scheduling honesty vs
+    // first-viewport quote CTA then collapse while form Request dual alone
+    // stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/Prompt|Reliable Scheduling|24\s*\/?\s*7/i);
+
+    const combined = `${trustClaims.join(" ")} ${heroLabel}`;
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Prompt Reliable Scheduling ↔ cta-band Request intentional asymmetry dual", () => {
+  test("Prompt scheduling trust claim stays distinct from cta-band Request CTA", () => {
+    // Prompt↔hero Request / Prompt↔form Request / band Request↔Prefer duals
+    // still pass if Prompt invents Request CTA voice while the band softens to
+    // Prompt scheduling (or reverse: Prompt stays while the band invents
+    // "Prompt, Reliable Scheduling" as its primary label) — trust scheduling
+    // honesty vs mid-page quote CTA then collapse while hero Request dual alone
+    // stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/Prompt|Reliable Scheduling|24\s*\/?\s*7/i);
+
+    const combined = `${trustClaims.join(" ")} ${bandLabel}`;
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
