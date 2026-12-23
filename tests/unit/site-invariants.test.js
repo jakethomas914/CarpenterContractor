@@ -18822,3 +18822,328 @@ describe("Owner-Operated ↔ form Request intentional asymmetry dual", () => {
     expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
   });
 });
+
+describe("Owner-Operated ↔ cta-band Request intentional asymmetry dual", () => {
+  test("Owner-Operated no-crew trust claim stays distinct from cta-band Request CTA", () => {
+    // Owner-Operated↔hero/form Request duals still pass if Owner-Operated invents
+    // Request CTA voice while the band softens to subcontracted-crew phrasing
+    // (or reverse: Owner-Operated stays while the band invents "Owner-Operated"
+    // as its primary label) — no-crew honesty vs mid-page quote CTA then
+    // collapse while hero/form Request duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(
+      /Owner-Operated|Subcontracted Crews|No Subcontracted/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${bandLabel}`;
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Owner-Operated ↔ nav Get intentional asymmetry dual", () => {
+  test("Owner-Operated no-crew trust claim stays distinct from sticky Get CTA", () => {
+    // Owner-Operated↔hero/form/band Request duals still pass if Owner-Operated
+    // invents Get a Free Quote CTA voice while sticky softens to
+    // subcontracted-crew phrasing (or reverse: Owner-Operated stays while sticky
+    // invents "Owner-Operated" as its primary label) — no-crew honesty vs chrome
+    // quote voice then collapse while Request duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(
+      /Owner-Operated|Subcontracted Crews|No Subcontracted/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${navLabel}`;
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("Owner-Operated ↔ Send Message dual honesty", () => {
+  test("Owner-Operated no-crew trust claim coexists with Send Message submit action", () => {
+    // Owner-Operated↔Request/Get duals + Send Message submit locks still pass if
+    // Owner-Operated invents Send Message / ticket-queue voice while submit stays
+    // Send Message (or reverse: Owner-Operated stays while submit invents
+    // Owner-Operated / subcontracted-crew phrasing) — no-crew honesty vs form
+    // submit action then collapse while Request duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Send Message|ticket queue|email only scheduling/i.test(claim)
+      )
+    ).toBe(false);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(
+      /Owner-Operated|Subcontracted Crews|No Subcontracted/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${submitLabel}`;
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(combined).toMatch(/Send Message/);
+    expect(trustClaims.join(" ")).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Owner-Operated ↔ Prefer phone-path dual honesty", () => {
+  test("Owner-Operated no-crew trust claim coexists with Prefer call-or-text phone fallback", () => {
+    // Owner-Operated↔Send Message / Owner-Operated↔Request + Prefer↔Send Message
+    // duals still pass if Owner-Operated invents Prefer / Call-or-text voice
+    // while Prefer stays (or reverse: Owner-Operated stays while Prefer invents
+    // Owner-Operated / subcontracted-crew phrasing) — no-crew honesty vs
+    // phone-first Prefer then collapse while Send Message dual alone stays
+    // green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+          claim
+        )
+      )
+    ).toBe(false);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(
+      /Owner-Operated|Subcontracted Crews|No Subcontracted/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${noteText}`;
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(trustClaims.join(" ")).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("Licensed & Insured ↔ Send Message dual honesty", () => {
+  test("unfinished Licensed trust claim coexists with Send Message submit action", () => {
+    // Licensed muted-inline cue + Licensed↔Request/Get duals + Send Message
+    // submit locks still pass if Licensed invents Send Message / ticket-queue
+    // voice while submit stays Send Message (or reverse: Licensed stays while
+    // submit invents Licensed / add-credentials phrasing) — unfinished
+    // credential honesty vs form submit action then collapse while Request
+    // duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) =>
+        /Send Message|ticket queue|email only scheduling/i.test(claim)
+      )
+    ).toBe(false);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Licensed|Insured|add credentials|license\s*#/i);
+
+    const combined = `${trustClaims.join(" ")} ${submitLabel}`;
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(combined).toMatch(/Send Message/);
+    expect(trustClaims.join(" ")).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Licensed & Insured ↔ Prefer phone-path dual honesty", () => {
+  test("unfinished Licensed trust claim coexists with Prefer call-or-text phone fallback", () => {
+    // Licensed↔Send Message / Licensed↔Request + Prefer↔Send Message duals still
+    // pass if Licensed invents Prefer / Call-or-text voice while Prefer stays
+    // (or reverse: Licensed stays while Prefer invents Licensed /
+    // add-credentials phrasing) — unfinished credential honesty vs phone-first
+    // Prefer then collapse while Send Message dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) =>
+        /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+          claim
+        )
+      )
+    ).toBe(false);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/Licensed|Insured|add credentials|license\s*#/i);
+
+    const combined = `${trustClaims.join(" ")} ${noteText}`;
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(trustClaims.join(" ")).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("Licensed & Insured ↔ Call or text anytime dual honesty", () => {
+  test("unfinished Licensed trust claim coexists with sidebar Call or text anytime", () => {
+    // Licensed↔Send Message / Licensed↔Prefer + Prompt↔anytime duals still pass
+    // if Licensed invents Call anytime / 24-7 voice while anytime stays (or
+    // reverse: Licensed stays while anytime invents Licensed / add-credentials
+    // phrasing) — unfinished credential honesty vs always-available phone
+    // chrome then collapse while Prefer dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) =>
+        /Call or text anytime|24\s*\/?\s*7|emergency/i.test(claim)
+      )
+    ).toBe(false);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/Licensed|Insured|add credentials|license\s*#/i);
+
+    const combined = `${trustClaims.join(" ")} ${anytime[1]}`;
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(trustClaims.join(" ")).not.toMatch(/Call or text anytime/);
+  });
+});
+
+describe("Serving All ↔ hero Request intentional asymmetry dual", () => {
+  test("Serving All geography trust claim stays distinct from hero Request CTA", () => {
+    // Serving All↔area soft-boundary / Licensed↔hero Request duals still pass if
+    // Serving All invents Request CTA voice while hero softens to All-of-SWFL
+    // geography phrasing (or reverse: Serving All stays while hero invents
+    // "Serving All of Southwest Florida" as its primary label) — coverage
+    // honesty vs first-viewport quote CTA then collapse while area soft-boundary
+    // dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${heroLabel}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
