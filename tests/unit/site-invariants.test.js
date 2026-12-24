@@ -19147,3 +19147,325 @@ describe("Serving All ↔ hero Request intentional asymmetry dual", () => {
     expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
   });
 });
+
+describe("Serving All ↔ form Request intentional asymmetry dual", () => {
+  test("Serving All geography trust claim stays distinct from form Request heading", () => {
+    // Serving All↔hero Request / Licensed↔form Request duals still pass if
+    // Serving All invents Request heading voice while the form softens to
+    // All-of-SWFL geography phrasing (or reverse: Serving All stays while form
+    // invents "Serving All of Southwest Florida" as its Request heading) —
+    // coverage honesty vs lead-form Request heading then collapse while hero
+    // Request dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${trustClaims.join(" ")} ${formHeading}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Serving All ↔ cta-band Request intentional asymmetry dual", () => {
+  test("Serving All geography trust claim stays distinct from cta-band Request CTA", () => {
+    // Serving All↔hero/form Request duals still pass if Serving All invents
+    // Request CTA voice while the band softens to All-of-SWFL geography
+    // phrasing (or reverse: Serving All stays while the band invents "Serving
+    // All of Southwest Florida" as its primary label) — coverage honesty vs
+    // mid-page quote CTA then collapse while hero/form Request duals alone
+    // stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${bandLabel}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Request a Free Quote/);
+  });
+});
+
+describe("Serving All ↔ nav Get intentional asymmetry dual", () => {
+  test("Serving All geography trust claim stays distinct from sticky Get CTA", () => {
+    // Serving All↔hero/form/band Request duals still pass if Serving All invents
+    // Get a Free Quote CTA voice while sticky softens to All-of-SWFL geography
+    // phrasing (or reverse: Serving All stays while sticky invents "Serving All
+    // of Southwest Florida" as its primary label) — coverage honesty vs chrome
+    // quote voice then collapse while Request duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Request a Free Quote|Get a Free Quote|free quote/i.test(claim)
+      )
+    ).toBe(false);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${navLabel}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(trustClaims.join(" ")).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("Serving All ↔ Prefer phone-path dual honesty", () => {
+  test("Serving All geography trust claim coexists with Prefer call-or-text phone fallback", () => {
+    // Serving All↔Request/Get duals + Prefer↔Send Message duals still pass if
+    // Serving All invents Prefer / Call-or-text voice while Prefer stays (or
+    // reverse: Serving All stays while Prefer invents Serving All / SWFL
+    // geography phrasing) — coverage honesty vs phone-first Prefer then
+    // collapse while Request duals alone stay green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+          claim
+        )
+      )
+    ).toBe(false);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${noteText}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(trustClaims.join(" ")).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("Serving All ↔ Send Message dual honesty", () => {
+  test("Serving All geography trust claim coexists with Send Message submit action", () => {
+    // Serving All↔Prefer / Serving All↔Request duals + Send Message submit
+    // locks still pass if Serving All invents Send Message / ticket-queue voice
+    // while submit stays Send Message (or reverse: Serving All stays while
+    // submit invents Serving All / SWFL geography phrasing) — coverage honesty
+    // vs form submit action then collapse while Prefer dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Send Message|ticket queue|email only scheduling/i.test(claim)
+      )
+    ).toBe(false);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${submitLabel}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Send Message/);
+    expect(trustClaims.join(" ")).not.toMatch(/Send Message/);
+  });
+});
+
+describe("Serving All ↔ Call or text anytime dual honesty", () => {
+  test("Serving All geography trust claim coexists with sidebar Call or text anytime", () => {
+    // Serving All↔Send Message / Serving All↔Prefer + Licensed↔anytime duals
+    // still pass if Serving All invents Call anytime / 24-7 voice while anytime
+    // stays (or reverse: Serving All stays while anytime invents Serving All /
+    // SWFL geography phrasing) — coverage honesty vs always-available phone
+    // chrome then collapse while Prefer dual alone stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Call or text anytime|24\s*\/?\s*7|emergency/i.test(claim)
+      )
+    ).toBe(false);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(
+      /Serving All|Southwest Florida|including but not limited/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${anytime[1]}`;
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(trustClaims.join(" ")).not.toMatch(/Call or text anytime/);
+  });
+});
+
+describe("Owner-Operated ↔ Call or text anytime dual honesty", () => {
+  test("Owner-Operated no-crew trust claim coexists with sidebar Call or text anytime", () => {
+    // Owner-Operated↔Send Message / Owner-Operated↔Prefer + Licensed↔anytime
+    // duals still pass if Owner-Operated invents Call anytime / 24-7 voice
+    // while anytime stays (or reverse: Owner-Operated stays while anytime
+    // invents Owner-Operated / subcontracted-crew phrasing) — no-crew honesty
+    // vs always-available phone chrome then collapse while Prefer dual alone
+    // stays green.
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Call or text anytime|24\s*\/?\s*7|emergency/i.test(claim)
+      )
+    ).toBe(false);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(
+      /Owner-Operated|Subcontracted Crews|No Subcontracted/i
+    );
+
+    const combined = `${trustClaims.join(" ")} ${anytime[1]}`;
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(trustClaims.join(" ")).not.toMatch(/Call or text anytime/);
+  });
+});
+
+describe("Playwright fullyParallel ↔ webServer command/url coexistence dual", () => {
+  test("fullyParallel true coexists with exact :4173 python webServer command+url", () => {
+    // fullyParallel↔forbidOnly/retries/reuseExistingServer/testDir/trace/
+    // reporter/projects + baseURL↔webServer port dual still pass if either
+    // drifts alone (fullyParallel:false / CI ternary while webServer stays
+    // python3 :4173 + index.html readiness, or command/url drifts to :8080 /
+    // cwd-relative paths while fullyParallel stays true) — parallel posture vs
+    // e2e boot loopback then split while each seam alone stays green. Lock the
+    // intentional true↔:4173 webServer coexistence. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    const webServerBlock = configSource.match(
+      /\n\s*webServer:\s*\{([\s\S]*?)\n\s*\},/
+    );
+    expect(webServerBlock).toBeTruthy();
+    expect(webServerBlock[1]).toMatch(
+      /command:\s*["']python3 -m http\.server 4173["']/
+    );
+    expect(webServerBlock[1]).toMatch(
+      /url:\s*["']http:\/\/127\.0\.0\.1:4173\/index\.html["']/
+    );
+    expect(webServerBlock[1]).not.toMatch(/http\.server 8080/);
+    expect(webServerBlock[1]).not.toMatch(/:8080/);
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(
+      expect.arrayContaining(["fullyParallel", "webServer"])
+    );
+  });
+});
