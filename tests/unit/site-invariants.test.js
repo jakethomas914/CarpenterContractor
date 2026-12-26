@@ -19806,3 +19806,418 @@ describe("Playwright fullyParallel ↔ baseURL coexistence dual", () => {
     expect(keys).toEqual(expect.arrayContaining(["fullyParallel", "use"]));
   });
 });
+
+describe("hero-facts Locally based ↔ Prefer phone-path dual honesty", () => {
+  test("first-viewport SWFL Locally based coexists with Prefer call-or-text", () => {
+    // hero-facts Locally based↔Proudly/footer + 1-on-1↔Prefer duals still pass
+    // if the locality fact invents Prefer / Call-or-text voice while Prefer
+    // stays (or reverse: Locally based stays while Prefer invents SWFL /
+    // Locally-based phrasing) — above-the-fold geo honesty vs phone-first
+    // Prefer then collapse while Proudly dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+            fact.value
+          ) ||
+          /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/SWFL|Locally based & owned/i);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${noteText}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("hero-facts Locally based ↔ Send Message dual honesty", () => {
+  test("first-viewport SWFL Locally based coexists with Send Message submit", () => {
+    // hero-facts Locally based↔Prefer / 1-on-1↔Send Message duals still pass if
+    // the locality fact invents Send Message / ticket-queue voice while submit
+    // stays Send Message (or reverse: Locally based stays while submit invents
+    // SWFL / Locally-based phrasing) — above-the-fold geo honesty vs form
+    // submit action then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Send Message|ticket queue|email only scheduling/i.test(fact.value) ||
+          /Send Message|ticket queue|email only scheduling/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/SWFL|Locally based & owned/i);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${submitLabel}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Send Message/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(/Send Message/);
+  });
+});
+
+describe("hero-facts Locally based ↔ nav Get intentional asymmetry dual", () => {
+  test("first-viewport SWFL Locally based stays distinct from sticky Get", () => {
+    // hero-facts Locally based↔Prefer / 1-on-1↔nav Get duals still pass if the
+    // locality fact invents Get a Free Quote CTA voice while sticky softens to
+    // SWFL / Locally-based (or reverse: Locally based stays while sticky invents
+    // "SWFL" / "Locally based & owned" as its primary label) — above-the-fold
+    // geo honesty vs chrome quote voice then collapse while Prefer dual alone
+    // stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Get a Free Quote|Request a Free Quote/i.test(fact.value) ||
+          /Get a Free Quote|Request a Free Quote/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(/SWFL|Locally based & owned/i);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${navLabel}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("hero-facts Locally based ↔ Serving All trust dual honesty", () => {
+  test("first-viewport SWFL Locally based coexists with Serving All trust claim", () => {
+    // Locally based↔Proudly/footer + Serving All↔chrome duals still pass if the
+    // hero-fact softens to nationwide while trust keeps Serving All (or reverse:
+    // Locally based stays while trust invents "Locally based & owned" / drops
+    // All-of-SWFL) — first-viewport locality vs mid-page coverage claim then
+    // disagree while Proudly/footer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.value) ||
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) => /Locally based & owned|SWFL/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(
+      /Serving All of Southwest Florida/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Prefer phone-path dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with Prefer call-or-text", () => {
+    // hero-facts Custom↔meta remodel + 1-on-1↔Prefer duals still pass if the
+    // Custom fact invents Prefer / Call-or-text voice while Prefer stays (or
+    // reverse: Custom stays while Prefer invents Custom / Carpentry-remodels
+    // phrasing) — above-the-fold trade honesty vs phone-first Prefer then
+    // collapse while meta remodel dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+            fact.value
+          ) ||
+          /Prefer to talk|Call or text 239|Get a Free Quote|Request a Free Quote/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const formNote = contactHtml.match(
+      /<p\b[^>]*\bclass="[^"]*\bform-note\b[^"]*"[^>]*>([\s\S]*?)<\/p>/
+    );
+    expect(formNote).toBeTruthy();
+    const noteText = decodeBasicEntities(formNote[1].replace(/<[^>]+>/g, " "))
+      .replace(/\u2011/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(noteText).toBe(
+      "Prefer to talk it through first? Call or text 239-440-2416 directly."
+    );
+    expect(formNote[1]).toMatch(/href="tel:\+12394402416"/);
+    expect(noteText).not.toMatch(/Custom|Carpentry & remodels/i);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${noteText}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Prefer to talk/i);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(/Prefer to talk/i);
+  });
+});
+
+describe("hero-facts Custom ↔ Send Message dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with Send Message submit", () => {
+    // hero-facts Custom↔Prefer / Custom↔meta remodel duals still pass if the
+    // Custom fact invents Send Message / ticket-queue voice while submit stays
+    // Send Message (or reverse: Custom stays while submit invents Custom /
+    // Carpentry-remodels phrasing) — above-the-fold trade honesty vs form
+    // submit action then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Send Message|ticket queue|email only scheduling/i.test(fact.value) ||
+          /Send Message|ticket queue|email only scheduling/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const submit = contactHtml.match(
+      /<button\b[^>]*\btype="submit"[^>]*>([\s\S]*?)<\/button>/i
+    );
+    expect(submit).toBeTruthy();
+    const submitLabel = decodeBasicEntities(submit[1]).replace(/\s+/g, " ").trim();
+    expect(submitLabel).toBe("Send Message");
+    expect(submitLabel).not.toMatch(/Custom|Carpentry & remodels/i);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${submitLabel}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Send Message/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(/Send Message/);
+  });
+});
+
+describe("hero-facts Custom ↔ nav Get intentional asymmetry dual", () => {
+  test("first-viewport Custom Carpentry & remodels stays distinct from sticky Get", () => {
+    // hero-facts Custom↔Prefer / Custom↔meta remodel duals still pass if the
+    // Custom fact invents Get a Free Quote CTA voice while sticky softens to
+    // Custom / Carpentry-remodels (or reverse: Custom stays while sticky invents
+    // "Custom" / "Carpentry & remodels" as its primary label) — above-the-fold
+    // trade honesty vs chrome quote voice then collapse while Prefer dual alone
+    // stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Get a Free Quote|Request a Free Quote/i.test(fact.value) ||
+          /Get a Free Quote|Request a Free Quote/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const navPrimary = indexHtml.match(
+      /<div class="nav-cta">[\s\S]*?<a\b[^>]*\bclass="[^"]*\bbtn-primary\b[^"]*"[^>]*>([\s\S]*?)<\/a>/i
+    )?.[1];
+    expect(navPrimary).toBeTruthy();
+    const navLabel = visibleTelLabel(navPrimary);
+    expect(navLabel).toBe("Get a Free Quote");
+    expect(navLabel).not.toBe("Request a Free Quote");
+    expect(navLabel).not.toMatch(/Custom|Carpentry & remodels/i);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${navLabel}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Get a Free Quote/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(/Get a Free Quote/);
+  });
+});
+
+describe("Playwright fullyParallel ↔ webServer timeout coexistence dual", () => {
+  test("fullyParallel true coexists with exact 20000ms webServer timeout", () => {
+    // fullyParallel↔webServer command/url + webServer timeout exact seam still
+    // pass if either drifts alone (fullyParallel:false / CI ternary while
+    // timeout stays 20000, or timeout collapses to 0/1/100/1000 while
+    // fullyParallel stays true) — parallel posture vs e2e boot budget then
+    // split while each seam alone stays green. Lock the intentional
+    // true↔20000 coexistence. Parse source only.
+    const configSource = fs.readFileSync(
+      path.join(root, "playwright.config.js"),
+      "utf8"
+    );
+    expect(configSource).toMatch(/fullyParallel:\s*true\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*false\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*!process\.env\.CI\b/);
+    expect(configSource).not.toMatch(/fullyParallel:\s*process\.env\.CI\s*\?/);
+
+    const webServerBlock = configSource.match(
+      /\n\s*webServer:\s*\{([\s\S]*?)\n\s*\},/
+    );
+    expect(webServerBlock).toBeTruthy();
+    expect(webServerBlock[1]).toMatch(/timeout:\s*20000\b/);
+    expect(webServerBlock[1]).not.toMatch(/timeout:\s*(?:0|1|100|1000)\b/);
+    expect(webServerBlock[1]).toMatch(
+      /command:\s*["']python3 -m http\.server 4173["']/
+    );
+
+    const body = configSource.match(/defineConfig\(\{([\s\S]*)\}\)\s*;?\s*$/);
+    expect(body).toBeTruthy();
+    const keys = [...body[1].matchAll(/^\s{2}([A-Za-z0-9_]+)\s*:/gm)].map(
+      (match) => match[1]
+    );
+    expect(keys).toEqual(
+      expect.arrayContaining(["fullyParallel", "webServer"])
+    );
+  });
+});
