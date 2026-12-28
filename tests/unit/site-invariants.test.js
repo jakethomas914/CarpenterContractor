@@ -20659,3 +20659,452 @@ describe("hero-facts Custom ↔ Call or text anytime dual honesty", () => {
     );
   });
 });
+
+describe("hero-facts 1-on-1 ↔ form Request intentional asymmetry dual", () => {
+  test("first-viewport 1-on-1 Direct with the owner stays distinct from form Request heading", () => {
+    // hero-facts 1-on-1↔Prefer / 1-on-1↔nav Get duals still pass if the
+    // 1-on-1 fact invents Request heading voice while the form softens to
+    // 1-on-1 / Direct-with-owner (or reverse: 1-on-1 stays while form invents
+    // "1-on-1" / "Direct with the owner" as its Request heading) —
+    // above-the-fold owner honesty vs lead-form Request heading then collapse
+    // while Prefer/nav Get duals alone stay green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Get a Free Quote|Request a Free Quote/i.test(fact.value) ||
+          /Get a Free Quote|Request a Free Quote/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const formCard = contactHtml.match(
+      /class="contact-form-card"[\s\S]*?<h3>([\s\S]*?)<\/h3>/
+    );
+    expect(formCard).toBeTruthy();
+    const formHeading = decodeBasicEntities(formCard[1]).replace(/\s+/g, " ").trim();
+    expect(formHeading).toBe("Request a Free Quote");
+    expect(formHeading).not.toMatch(/1-on-1|Direct with the owner/i);
+    expect(formHeading).not.toBe("Get a Free Quote");
+    expect(formHeading).not.toBe("Send Message");
+
+    const combined = `${facts[0].value} ${facts[0].label} ${formHeading}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Request a Free Quote/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ hero Request intentional asymmetry dual", () => {
+  test("first-viewport 1-on-1 Direct with the owner stays distinct from hero Request CTA", () => {
+    // hero-facts 1-on-1↔form Request / 1-on-1↔nav Get duals still pass if the
+    // 1-on-1 fact invents Request CTA voice while hero softens to 1-on-1 /
+    // Direct-with-owner (or reverse: 1-on-1 stays while hero invents "1-on-1" /
+    // "Direct with the owner" as its primary label) — above-the-fold owner
+    // honesty vs first-viewport quote CTA then collapse while form Request dual
+    // alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Get a Free Quote|Request a Free Quote/i.test(fact.value) ||
+          /Get a Free Quote|Request a Free Quote/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const heroPrimary = indexHtml.match(
+      /class="hero-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(heroPrimary).toBeTruthy();
+    expect(heroPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const heroLabel = visibleTelLabel(heroPrimary[1]);
+    expect(heroLabel).toBe("Request a Free Quote");
+    expect(heroLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(heroLabel).not.toMatch(/1-on-1|Direct with the owner/i);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${heroLabel}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Request a Free Quote/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ cta-band Request intentional asymmetry dual", () => {
+  test("first-viewport 1-on-1 Direct with the owner stays distinct from cta-band Request CTA", () => {
+    // hero-facts 1-on-1↔hero/form Request duals still pass if the 1-on-1 fact
+    // invents Request CTA voice while the band softens to 1-on-1 /
+    // Direct-with-owner (or reverse: 1-on-1 stays while the band invents
+    // "1-on-1" / "Direct with the owner" as its primary label) —
+    // above-the-fold owner honesty vs mid-page quote CTA then collapse while
+    // hero/form Request duals alone stay green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Get a Free Quote|Request a Free Quote/i.test(fact.value) ||
+          /Get a Free Quote|Request a Free Quote/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const bandPrimary = indexHtml.match(
+      /class="cta-actions"[\s\S]*?<a\b[^>]*\bhref="contact\.html"[^>]*>([\s\S]*?)<\/a>/i
+    );
+    expect(bandPrimary).toBeTruthy();
+    expect(bandPrimary[0]).toMatch(/\bhref="contact\.html"/);
+    const bandLabel = visibleTelLabel(bandPrimary[1]);
+    expect(bandLabel).toBe("Request a Free Quote");
+    expect(bandLabel).not.toMatch(/^Get a Free Quote$/);
+    expect(bandLabel).not.toMatch(/1-on-1|Direct with the owner/i);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${bandLabel}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Request a Free Quote/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Request a Free Quote/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Call or text anytime dual honesty", () => {
+  test("first-viewport 1-on-1 Direct with the owner coexists with sidebar Call or text anytime", () => {
+    // hero-facts 1-on-1↔Prefer / Locally based↔anytime duals still pass if the
+    // 1-on-1 fact invents Call anytime / 24-7 voice while anytime stays (or
+    // reverse: 1-on-1 stays while anytime invents 1-on-1 / Direct-with-owner
+    // phrasing) — above-the-fold owner honesty vs always-available phone chrome
+    // then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Call or text anytime|24\s*\/?\s*7|emergency/i.test(fact.value) ||
+          /Call or text anytime|24\s*\/?\s*7|emergency/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    expect(contactHtml).toMatch(
+      /href="tel:\+12394402416"[\s\S]*?<small>\s*Call or text anytime\s*<\/small>/
+    );
+    const anytime = contactHtml.match(
+      /<small>\s*(Call or text anytime)\s*<\/small>/i
+    );
+    expect(anytime).toBeTruthy();
+    expect(anytime[1]).toBe("Call or text anytime");
+    expect(anytime[1]).not.toMatch(/1-on-1|Direct with the owner/i);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${anytime[1]}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Call or text anytime/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Call or text anytime/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Licensed & Insured trust dual honesty", () => {
+  test("first-viewport 1-on-1 Direct with the owner coexists with unfinished Licensed trust claim", () => {
+    // hero-facts 1-on-1↔Owner-Operated / Licensed↔chrome duals still pass if
+    // the 1-on-1 fact invents Licensed / add-credentials voice while Licensed
+    // stays (or reverse: 1-on-1 stays while Licensed invents 1-on-1 /
+    // Direct-with-owner phrasing) — above-the-fold owner honesty vs unfinished
+    // credential trust claim then collapse while Owner dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.value) ||
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) => /1-on-1|Direct with the owner/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Licensed & Insured \(add credentials\)/
+    );
+  });
+});
+
+describe("hero-facts Locally based ↔ Licensed & Insured trust dual honesty", () => {
+  test("first-viewport SWFL Locally based coexists with unfinished Licensed trust claim", () => {
+    // hero-facts Locally based↔Serving All / Licensed↔chrome duals still pass
+    // if the locality fact invents Licensed / add-credentials voice while
+    // Licensed stays (or reverse: Locally based stays while Licensed invents
+    // SWFL / Locally-based phrasing) — above-the-fold geo honesty vs unfinished
+    // credential trust claim then collapse while Serving All dual alone stays
+    // green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.value) ||
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) => /Locally based & owned|SWFL/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(
+      /Licensed & Insured \(add credentials\)/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Licensed & Insured trust dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with unfinished Licensed trust claim", () => {
+    // hero-facts Custom↔Prefer / Licensed↔chrome duals still pass if the
+    // Custom fact invents Licensed / add-credentials voice while Licensed
+    // stays (or reverse: Custom stays while Licensed invents Custom /
+    // Carpentry-remodels phrasing) — above-the-fold trade honesty vs unfinished
+    // credential trust claim then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.value) ||
+          /Licensed|Insured|add credentials|license\s*#/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) => /Custom|Carpentry & remodels/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Licensed & Insured \(add credentials\)/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Serving All trust dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with Serving All trust claim", () => {
+    // hero-facts Custom↔Licensed / Locally based↔Serving All duals still pass
+    // if the Custom fact invents Serving All / nationwide voice while Serving
+    // All stays (or reverse: Custom stays while trust invents Custom /
+    // Carpentry-remodels phrasing) — above-the-fold trade honesty vs mid-page
+    // coverage claim then collapse while Licensed dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.value) ||
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) => /Custom|Carpentry & remodels/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Serving All of Southwest Florida/
+    );
+  });
+});
