@@ -26,5 +26,8 @@
     "jest-environment-jsdom": "^30.4.1",
     "stylelint": "^17.14.1",
     "stylelint-config-standard": "^40.0.0"
+  },
+  "overrides": {
+    "parse5": "8.1.1"
   }
 }
