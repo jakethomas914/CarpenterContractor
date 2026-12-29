@@ -21108,3 +21108,447 @@ describe("hero-facts Custom ↔ Serving All trust dual honesty", () => {
     );
   });
 });
+
+describe("hero-facts Locally based ↔ Owner-Operated trust dual honesty", () => {
+  test("first-viewport SWFL Locally based coexists with Owner-Operated trust claim", () => {
+    // hero-facts Locally based↔Licensed / 1-on-1↔Owner-Operated duals still
+    // pass if the locality fact invents Owner-Operated / No-Subcontracted
+    // voice while Owner stays (or reverse: Locally based stays while Owner
+    // invents SWFL / Locally-based phrasing) — above-the-fold geo honesty vs
+    // mid-page sole-op trust then collapse while Licensed dual alone stays
+    // green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Owner-Operated|No Subcontracted|subcontracted crews/i.test(
+            fact.value
+          ) ||
+          /Owner-Operated|No Subcontracted|subcontracted crews/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) => /Locally based & owned|SWFL/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(
+      /Owner-Operated — No Subcontracted Crews/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Owner-Operated trust dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with Owner-Operated trust claim", () => {
+    // hero-facts Custom↔Licensed / 1-on-1↔Owner-Operated duals still pass if
+    // the Custom fact invents Owner-Operated / No-Subcontracted voice while
+    // Owner stays (or reverse: Custom stays while Owner invents Custom /
+    // Carpentry-remodels phrasing) — above-the-fold trade honesty vs mid-page
+    // sole-op trust then collapse while Licensed dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Owner-Operated|No Subcontracted|subcontracted crews/i.test(
+            fact.value
+          ) ||
+          /Owner-Operated|No Subcontracted|subcontracted crews/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) => /Custom|Carpentry & remodels/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Owner-Operated — No Subcontracted Crews/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Serving All trust dual honesty", () => {
+  test("first-viewport 1-on-1 Direct with the owner coexists with Serving All trust claim", () => {
+    // hero-facts 1-on-1↔Owner-Operated / Locally based↔Serving All duals still
+    // pass if the 1-on-1 fact invents Serving All / nationwide voice while
+    // Serving All stays (or reverse: 1-on-1 stays while trust invents 1-on-1 /
+    // Direct-with-owner phrasing) — above-the-fold owner honesty vs mid-page
+    // coverage claim then collapse while Owner dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.value) ||
+          /nationwide|national|coast.?to.?coast|Serving All/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) => /1-on-1|Direct with the owner/i.test(claim))
+    ).toBe(false);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Serving All of Southwest Florida/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Proudly/footer Serving dual honesty", () => {
+  test("first-viewport 1-on-1 Direct with the owner coexists with Proudly/footer Serving geo copy", () => {
+    // hero-facts 1-on-1↔Serving All / Locally based↔Proudly/footer duals still
+    // pass if the 1-on-1 fact invents Proudly Serving / nationwide voice while
+    // Proudly/footer stay (or reverse: 1-on-1 stays while Proudly/footer invent
+    // 1-on-1 / Direct-with-owner phrasing) — above-the-fold owner honesty vs
+    // service-area geo copy then collapse while Serving All dual alone stays
+    // green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Proudly Serving|nationwide|national|coast.?to.?coast/i.test(
+            fact.value
+          ) ||
+          /Proudly Serving|nationwide|national|coast.?to.?coast/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const proudly = indexHtml.match(
+      /id="service-area"[\s\S]*?<h2>\s*([\s\S]*?)\s*<\/h2>/
+    )?.[1];
+    expect(decodeBasicEntities(proudly).replace(/\s+/g, " ").trim()).toBe(
+      "Proudly Serving Southwest Florida"
+    );
+    expect(decodeBasicEntities(proudly)).not.toMatch(
+      /1-on-1|Direct with the owner/i
+    );
+
+    for (const html of [indexHtml, contactHtml]) {
+      const footerContact = html.match(
+        /<h4>Contact<\/h4>\s*<ul>([\s\S]*?)<\/ul>/i
+      )?.[1];
+      const items = [...footerContact.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
+        (match) =>
+          decodeBasicEntities(match[1].replace(/<[^>]+>/g, " "))
+            .replace(/\s+/g, " ")
+            .trim()
+      );
+      expect(items).toContain("Serving Southwest Florida");
+      expect(
+        items.some((item) => /1-on-1|Direct with the owner/i.test(item))
+      ).toBe(false);
+    }
+
+    const combined = `${facts[0].value} ${facts[0].label} Proudly Serving Southwest Florida Serving Southwest Florida`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Proudly Serving Southwest Florida/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Proudly Serving|Serving Southwest Florida/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Proudly/footer Serving dual honesty", () => {
+  test("first-viewport Custom Carpentry & remodels coexists with Proudly/footer Serving geo copy", () => {
+    // hero-facts Custom↔Serving All / Locally based↔Proudly/footer duals still
+    // pass if the Custom fact invents Proudly Serving / nationwide voice while
+    // Proudly/footer stay (or reverse: Custom stays while Proudly/footer invent
+    // Custom / Carpentry-remodels phrasing) — above-the-fold trade honesty vs
+    // service-area geo copy then collapse while Serving All dual alone stays
+    // green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Proudly Serving|nationwide|national|coast.?to.?coast/i.test(
+            fact.value
+          ) ||
+          /Proudly Serving|nationwide|national|coast.?to.?coast/i.test(
+            fact.label
+          )
+      )
+    ).toBe(false);
+
+    const proudly = indexHtml.match(
+      /id="service-area"[\s\S]*?<h2>\s*([\s\S]*?)\s*<\/h2>/
+    )?.[1];
+    expect(decodeBasicEntities(proudly).replace(/\s+/g, " ").trim()).toBe(
+      "Proudly Serving Southwest Florida"
+    );
+    expect(decodeBasicEntities(proudly)).not.toMatch(
+      /Custom|Carpentry & remodels/i
+    );
+
+    for (const html of [indexHtml, contactHtml]) {
+      const footerContact = html.match(
+        /<h4>Contact<\/h4>\s*<ul>([\s\S]*?)<\/ul>/i
+      )?.[1];
+      const items = [...footerContact.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
+        (match) =>
+          decodeBasicEntities(match[1].replace(/<[^>]+>/g, " "))
+            .replace(/\s+/g, " ")
+            .trim()
+      );
+      expect(items).toContain("Serving Southwest Florida");
+      expect(
+        items.some((item) => /Custom|Carpentry & remodels/i.test(item))
+      ).toBe(false);
+    }
+
+    const combined = `${facts[2].value} ${facts[2].label} Proudly Serving Southwest Florida Serving Southwest Florida`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Proudly Serving Southwest Florida/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Proudly Serving|Serving Southwest Florida/
+    );
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Owner-Operated trust dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Owner-Operated trust claim", () => {
+    // Tell Greg↔Prefer / 1-on-1↔Owner-Operated duals still pass if the contact
+    // hero invents Owner-Operated / No-Subcontracted voice while Owner stays
+    // (or reverse: Tell Greg stays while Owner invents Tell Greg /
+    // one-business-day phrasing) — contact landing SLA vs mid-page sole-op
+    // trust then collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Owner-Operated|No Subcontracted|subcontracted crews/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Tell Greg|one business day|usually within/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${heroLede} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(heroLede).not.toMatch(/Owner-Operated — No Subcontracted Crews/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Serving All trust dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Serving All trust claim", () => {
+    // Tell Greg↔Prefer / Locally based↔Serving All duals still pass if the
+    // contact hero invents Serving All / nationwide voice while Serving All
+    // stays (or reverse: Tell Greg stays while trust invents Tell Greg /
+    // one-business-day phrasing) — contact landing SLA vs mid-page coverage
+    // claim then collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /nationwide|national|coast.?to.?coast|Serving All/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Tell Greg|one business day|usually within/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${heroLede} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(heroLede).not.toMatch(/Serving All of Southwest Florida/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Licensed & Insured trust dual honesty", () => {
+  test("Tell Greg SLA hero coexists with unfinished Licensed trust claim", () => {
+    // Tell Greg↔Prefer / Locally based↔Licensed duals still pass if the
+    // contact hero invents Licensed / add-credentials voice while Licensed
+    // stays (or reverse: Tell Greg stays while Licensed invents Tell Greg /
+    // one-business-day phrasing) — contact landing SLA vs unfinished
+    // credential trust then collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Licensed|Insured|add credentials|license\s*#/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) =>
+        /Tell Greg|one business day|usually within/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${heroLede} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(heroLede).not.toMatch(/Licensed & Insured \(add credentials\)/);
+  });
+});
