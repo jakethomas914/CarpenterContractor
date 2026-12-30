@@ -21552,3 +21552,406 @@ describe("contact page-hero Tell Greg ↔ Licensed & Insured trust dual honesty"
     expect(heroLede).not.toMatch(/Licensed & Insured \(add credentials\)/);
   });
 });
+
+describe("contact page-hero Tell Greg ↔ Proudly/footer Serving dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Proudly/footer Serving geo copy", () => {
+    // Tell Greg↔Serving All / Locally based↔Proudly/footer duals still pass if
+    // the contact hero invents Proudly Serving / nationwide voice while
+    // Proudly/footer stay (or reverse: Tell Greg stays while Proudly/footer
+    // invent Tell Greg / one-business-day phrasing) — contact landing SLA vs
+    // service-area + footer geo then collapse while Serving All dual alone
+    // stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Proudly Serving|nationwide|national|coast.?to.?coast/i
+    );
+
+    const proudly = indexHtml.match(
+      /id="service-area"[\s\S]*?<h2>\s*([\s\S]*?)\s*<\/h2>/
+    )?.[1];
+    expect(decodeBasicEntities(proudly).replace(/\s+/g, " ").trim()).toBe(
+      "Proudly Serving Southwest Florida"
+    );
+    expect(decodeBasicEntities(proudly)).not.toMatch(
+      /Tell Greg|one business day|usually within/i
+    );
+
+    for (const html of [indexHtml, contactHtml]) {
+      const footerContact = html.match(
+        /<h4>Contact<\/h4>\s*<ul>([\s\S]*?)<\/ul>/i
+      )?.[1];
+      const items = [...footerContact.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
+        (match) =>
+          decodeBasicEntities(match[1].replace(/<[^>]+>/g, " "))
+            .replace(/\s+/g, " ")
+            .trim()
+      );
+      expect(items).toContain("Serving Southwest Florida");
+      expect(
+        items.some((item) =>
+          /Tell Greg|one business day|usually within/i.test(item)
+        )
+      ).toBe(false);
+    }
+
+    const combined = `${heroLede} Proudly Serving Southwest Florida Serving Southwest Florida`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Proudly Serving Southwest Florida/);
+    expect(heroLede).not.toMatch(/Proudly Serving|Serving Southwest Florida/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Prompt scheduling trust claim", () => {
+    // Tell Greg↔Prefer / Prompt↔Prefer duals still pass if the contact hero
+    // invents Prompt / 24-7 scheduling voice while Prompt stays (or reverse:
+    // Tell Greg stays while Prompt invents Tell Greg / one-business-day
+    // phrasing) — contact landing SLA vs mid-page scheduling trust then
+    // collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(/Prompt|Reliable Scheduling|24\s*\/?\s*7/i);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Tell Greg|one business day|usually within/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${heroLede} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(heroLede).not.toMatch(/Prompt, Reliable Scheduling/);
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("first-viewport 1-on-1 Direct fact coexists with Prompt scheduling trust", () => {
+    // hero-facts 1-on-1↔Prefer / Prompt↔Prefer duals still pass if the 1-on-1
+    // fact invents Prompt / 24-7 scheduling voice while Prompt stays (or
+    // reverse: 1-on-1 stays while Prompt invents 1-on-1 / Direct-with-owner
+    // phrasing) — above-the-fold owner honesty vs mid-page scheduling trust
+    // then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.value) ||
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /1-on-1|Direct with the owner/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(
+      /Prompt, Reliable Scheduling/
+    );
+  });
+});
+
+describe("hero-facts Locally based ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("first-viewport SWFL Locally based fact coexists with Prompt scheduling trust", () => {
+    // hero-facts Locally based↔Prefer / Prompt↔Prefer duals still pass if the
+    // Locally based fact invents Prompt / 24-7 scheduling voice while Prompt
+    // stays (or reverse: Locally based stays while Prompt invents SWFL /
+    // Locally-based phrasing) — above-the-fold geo honesty vs mid-page
+    // scheduling trust then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.value) ||
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /SWFL|Locally based/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(
+      /Prompt, Reliable Scheduling/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("first-viewport Custom Carpentry fact coexists with Prompt scheduling trust", () => {
+    // hero-facts Custom↔Prefer / Prompt↔Prefer duals still pass if the Custom
+    // fact invents Prompt / 24-7 scheduling voice while Prompt stays (or
+    // reverse: Custom stays while Prompt invents Custom / Carpentry-remodels
+    // phrasing) — above-the-fold trade honesty vs mid-page scheduling trust
+    // then collapse while Prefer dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.value) ||
+          /Prompt|Reliable Scheduling|24\s*\/?\s*7/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Custom|Carpentry & remodels/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Prompt, Reliable Scheduling/
+    );
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Careful craftsmanship dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Careful craftsmanship value claim", () => {
+    // Tell Greg↔Prefer / Careful↔Prefer duals still pass if the contact hero
+    // invents Careful / not-delegated craftsmanship voice while Careful stays
+    // (or reverse: Tell Greg stays while Careful invents Tell Greg /
+    // one-business-day phrasing) — contact landing SLA vs About craftsmanship
+    // honesty then collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Tell Greg|one business day|usually within/i
+    );
+
+    const combined = `${heroLede} ${careful.title} ${careful.body}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/);
+    expect(heroLede).not.toMatch(/Careful, hands-on craftsmanship/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Respect for your home dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Respect for your home value claim", () => {
+    // Tell Greg↔Prefer / Respect↔Prefer duals still pass if the contact hero
+    // invents Respect / Clear-pricing voice while Respect stays (or reverse:
+    // Tell Greg stays while Respect invents Tell Greg / one-business-day
+    // phrasing) — contact landing SLA vs About home/budget honesty then
+    // collapse while Prefer dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Respect for your home|Clear pricing|clean job site/i
+    );
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const respect = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(`${respect.title} ${respect.body}`).not.toMatch(
+      /Tell Greg|one business day|usually within/i
+    );
+
+    const combined = `${heroLede} ${respect.title} ${respect.body}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Respect for your home & budget/);
+    expect(heroLede).not.toMatch(/Respect for your home & budget/);
+  });
+});
+
+describe("contact page-hero Tell Greg ↔ Direct communication dual honesty", () => {
+  test("Tell Greg SLA hero coexists with Direct communication value claim", () => {
+    // Tell Greg↔personally / Direct↔Prefer duals still pass if the contact
+    // hero invents Direct communication / no-middlemen title voice while
+    // Direct stays (or reverse: Tell Greg stays while Direct invents Tell
+    // Greg / one-business-day phrasing) — contact landing SLA vs About Direct
+    // title honesty then collapse while personally dual alone stays green.
+    const heroBlock = contactHtml.match(
+      /class="page-hero"[\s\S]*?<h1>\s*Get in Touch\s*<\/h1>\s*<p>([\s\S]*?)<\/p>/
+    );
+    expect(heroBlock).toBeTruthy();
+    const heroLede = decodeBasicEntities(heroBlock[1]).replace(/\s+/g, " ").trim();
+    expect(heroLede).toMatch(/Tell Greg a bit about your project/i);
+    expect(heroLede).toMatch(/usually within one business day/i);
+    expect(heroLede).toMatch(/free quote/i);
+    expect(heroLede).not.toMatch(
+      /Direct communication|no middlemen|no runaround/i
+    );
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Tell Greg|one business day|usually within/i
+    );
+
+    const combined = `${heroLede} ${direct.title} ${direct.body}`;
+    expect(combined).toMatch(/Tell Greg/i);
+    expect(combined).toMatch(/Direct communication/);
+    expect(heroLede).not.toMatch(/Direct communication/);
+  });
+});
