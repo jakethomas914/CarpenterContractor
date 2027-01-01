@@ -22472,3 +22472,460 @@ describe("hero-facts 1-on-1 ↔ Direct communication dual honesty", () => {
     );
   });
 });
+
+describe("hero-facts Locally based ↔ Direct communication dual honesty", () => {
+  test("first-viewport SWFL Locally based fact coexists with Direct communication value", () => {
+    // hero-facts Locally based↔Prefer / Direct↔Prefer / 1-on-1↔Direct duals
+    // still pass if the Locally based fact invents Direct communication /
+    // no-middlemen voice while Direct stays (or reverse: Locally based stays
+    // while Direct invents SWFL / Locally-based phrasing) — above-the-fold geo
+    // honesty vs About Direct communication then collapse while Prefer or
+    // 1-on-1 dual alone stays green. Ban Direct communication (not bare
+    // Direct) so neighboring fact labels remain valid.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Direct communication|no middlemen|no runaround/i.test(fact.value) ||
+          /Direct communication|no middlemen|no runaround/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /SWFL|Locally based/i
+    );
+
+    const combined = `${facts[1].value} ${facts[1].label} ${direct.title} ${direct.body}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Direct communication/);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(
+      /Direct communication/
+    );
+  });
+});
+
+describe("hero-facts Custom ↔ Direct communication dual honesty", () => {
+  test("first-viewport Custom Carpentry fact coexists with Direct communication value", () => {
+    // hero-facts Custom↔Prefer / Direct↔Prefer / 1-on-1↔Direct duals still
+    // pass if the Custom fact invents Direct communication / no-middlemen
+    // voice while Direct stays (or reverse: Custom stays while Direct invents
+    // Custom / Carpentry-remodels phrasing) — above-the-fold trade honesty vs
+    // About Direct communication then collapse while Prefer or 1-on-1 dual
+    // alone stays green. Ban Direct communication (not bare Direct).
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Direct communication|no middlemen|no runaround/i.test(fact.value) ||
+          /Direct communication|no middlemen|no runaround/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Custom|Carpentry & remodels/i
+    );
+
+    const combined = `${facts[2].value} ${facts[2].label} ${direct.title} ${direct.body}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Direct communication/);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(
+      /Direct communication/
+    );
+  });
+});
+
+describe("hero-facts 1-on-1 ↔ Clear pricing body dual honesty", () => {
+  test("first-viewport 1-on-1 Direct fact coexists with Clear pricing body claim", () => {
+    // hero-facts 1-on-1↔Respect title / Clear pricing↔Tell Greg / Prefer duals
+    // still pass if the 1-on-1 fact invents Clear pricing / clean-job-site voice
+    // while Clear pricing stays (or reverse: 1-on-1 stays while Clear pricing
+    // invents 1-on-1 / Direct-with-owner phrasing) — above-the-fold owner
+    // honesty vs About pricing body then collapse while Respect-title dual
+    // alone stays green. Distinct from 1-on-1↔Respect because this locks the
+    // Clear pricing body claim.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[0]).toEqual({
+      value: "1-on-1",
+      label: "Direct with the owner",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Clear pricing|clean job site|hidden fees/i.test(fact.value) ||
+          /Clear pricing|clean job site|hidden fees/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/1-on-1|Direct with the owner/i);
+
+    const combined = `${facts[0].value} ${facts[0].label} ${pricing.body}`;
+    expect(combined).toMatch(/1-on-1/);
+    expect(combined).toMatch(/Direct with the owner/);
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(`${facts[0].value} ${facts[0].label}`).not.toMatch(/Clear pricing/i);
+  });
+});
+
+describe("hero-facts Locally based ↔ Clear pricing body dual honesty", () => {
+  test("first-viewport SWFL Locally based fact coexists with Clear pricing body claim", () => {
+    // hero-facts Locally based↔Respect title / Clear pricing↔Tell Greg duals
+    // still pass if the Locally based fact invents Clear pricing /
+    // clean-job-site voice while Clear pricing stays (or reverse: Locally
+    // based stays while Clear pricing invents SWFL / Locally-based phrasing)
+    // — above-the-fold geo honesty vs About pricing body then collapse while
+    // Respect-title dual alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[1]).toEqual({
+      value: "SWFL",
+      label: "Locally based & owned",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Clear pricing|clean job site|hidden fees/i.test(fact.value) ||
+          /Clear pricing|clean job site|hidden fees/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/SWFL|Locally based/i);
+
+    const combined = `${facts[1].value} ${facts[1].label} ${pricing.body}`;
+    expect(combined).toMatch(/SWFL/);
+    expect(combined).toMatch(/Locally based & owned/);
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(`${facts[1].value} ${facts[1].label}`).not.toMatch(/Clear pricing/i);
+  });
+});
+
+describe("hero-facts Custom ↔ Clear pricing body dual honesty", () => {
+  test("first-viewport Custom Carpentry fact coexists with Clear pricing body claim", () => {
+    // hero-facts Custom↔Respect title / Clear pricing↔Tell Greg duals still
+    // pass if the Custom fact invents Clear pricing / clean-job-site voice
+    // while Clear pricing stays (or reverse: Custom stays while Clear pricing
+    // invents Custom / Carpentry-remodels phrasing) — above-the-fold trade
+    // honesty vs About pricing body then collapse while Respect-title dual
+    // alone stays green.
+    const factBlocks = [
+      ...indexHtml.matchAll(/<div class="hero-fact">([\s\S]*?)<\/div>/g),
+    ];
+    expect(factBlocks).toHaveLength(3);
+    const facts = factBlocks.map((match) => {
+      const pair = match[1].match(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/
+      );
+      expect(pair).toBeTruthy();
+      expect(match[0]).not.toMatch(/href=/i);
+      return {
+        value: decodeBasicEntities(pair[1]).replace(/\s+/g, " ").trim(),
+        label: decodeBasicEntities(pair[2]).replace(/\s+/g, " ").trim(),
+      };
+    });
+    expect(facts[2]).toEqual({
+      value: "Custom",
+      label: "Carpentry & remodels",
+    });
+    expect(
+      facts.some(
+        (fact) =>
+          /Clear pricing|clean job site|hidden fees/i.test(fact.value) ||
+          /Clear pricing|clean job site|hidden fees/i.test(fact.label)
+      )
+    ).toBe(false);
+
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(/Custom|Carpentry & remodels/i);
+
+    const combined = `${facts[2].value} ${facts[2].label} ${pricing.body}`;
+    expect(combined).toMatch(/^Custom /);
+    expect(combined).toMatch(/Carpentry & remodels/);
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(`${facts[2].value} ${facts[2].label}`).not.toMatch(/Clear pricing/i);
+  });
+});
+
+describe("Clear pricing ↔ Direct communication dual honesty", () => {
+  test("About Clear pricing body coexists with Direct communication value", () => {
+    // Clear pricing↔Tell Greg / Direct↔Prefer / Clear pricing↔Prefer duals
+    // still pass if Clear pricing invents Direct communication / no-middlemen
+    // voice while Direct stays (or reverse: Clear pricing stays while Direct
+    // invents Clear pricing / clean-job-site phrasing) — About pricing honesty
+    // vs About Direct communication then collapse while chrome duals alone
+    // stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Direct communication|no middlemen|no runaround/i
+    );
+
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Clear pricing|clean job site|hidden fees/i
+    );
+
+    const combined = `${pricing.body} ${direct.title} ${direct.body}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Direct communication/);
+    expect(pricing.body).not.toMatch(/Direct communication/);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(/Clear pricing/i);
+  });
+});
+
+describe("Clear pricing ↔ Careful craftsmanship dual honesty", () => {
+  test("About Clear pricing body coexists with Careful craftsmanship value", () => {
+    // Clear pricing↔Tell Greg / Careful↔Prefer / Clear pricing↔Prefer duals
+    // still pass if Clear pricing invents Careful / not-delegated craftsmanship
+    // voice while Careful stays (or reverse: Clear pricing stays while Careful
+    // invents Clear pricing / clean-job-site phrasing) — About pricing honesty
+    // vs About craftsmanship then collapse while chrome duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Clear pricing|clean job site|hidden fees/i
+    );
+
+    const combined = `${pricing.body} ${careful.title} ${careful.body}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/);
+    expect(pricing.body).not.toMatch(/Careful, hands-on craftsmanship/);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(/Clear pricing/i);
+  });
+});
+
+describe("Clear pricing ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("About Clear pricing body coexists with Prompt scheduling trust", () => {
+    // Clear pricing↔Tell Greg / Prompt↔Prefer / Clear pricing↔Prefer duals
+    // still pass if Clear pricing invents Prompt / 24-7 scheduling voice while
+    // Prompt stays (or reverse: Clear pricing stays while Prompt invents Clear
+    // pricing / clean-job-site phrasing) — About pricing honesty vs mid-page
+    // scheduling trust then collapse while chrome duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Prompt|Reliable Scheduling|24\s*\/?\s*7/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Clear pricing|clean job site|hidden fees/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${pricing.body} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(pricing.body).not.toMatch(/Prompt, Reliable Scheduling/);
+  });
+});
