@@ -22929,3 +22929,417 @@ describe("Clear pricing ↔ Prompt Reliable Scheduling dual honesty", () => {
     expect(pricing.body).not.toMatch(/Prompt, Reliable Scheduling/);
   });
 });
+
+describe("Clear pricing ↔ Owner-Operated trust dual honesty", () => {
+  test("About Clear pricing body coexists with Owner-Operated trust claim", () => {
+    // Clear pricing↔Prompt / Tell Greg↔Owner duals still pass if Clear pricing
+    // invents Owner-Operated / No-Subcontracted voice while Owner stays (or
+    // reverse: Clear pricing stays while Owner invents Clear pricing /
+    // clean-job-site phrasing) — About pricing honesty vs mid-page sole-op
+    // trust then collapse while Prompt dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Owner-Operated|No Subcontracted|subcontracted crews/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Owner-Operated — No Subcontracted Crews");
+    expect(
+      trustClaims.some((claim) =>
+        /Clear pricing|clean job site|hidden fees/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${pricing.body} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Owner-Operated — No Subcontracted Crews/);
+    expect(pricing.body).not.toMatch(/Owner-Operated — No Subcontracted Crews/);
+  });
+});
+
+describe("Clear pricing ↔ Licensed & Insured trust dual honesty", () => {
+  test("About Clear pricing body coexists with unfinished Licensed trust claim", () => {
+    // Clear pricing↔Owner / Tell Greg↔Licensed duals still pass if Clear
+    // pricing invents Licensed / add-credentials voice while Licensed stays
+    // (or reverse: Clear pricing stays while Licensed invents Clear pricing /
+    // clean-job-site phrasing) — About pricing honesty vs unfinished credential
+    // trust then collapse while Owner dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Licensed|Insured|add credentials|license\s*#/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Licensed & Insured (add credentials)");
+    expect(indexHtml).toMatch(
+      /Licensed\s*&amp;\s*Insured\s*<span\s+class="muted-inline">\s*\(add credentials\)\s*<\/span>/
+    );
+    expect(
+      trustClaims.some((claim) =>
+        /Clear pricing|clean job site|hidden fees/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${pricing.body} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Licensed & Insured \(add credentials\)/);
+    expect(pricing.body).not.toMatch(/Licensed & Insured \(add credentials\)/);
+  });
+});
+
+describe("Clear pricing ↔ Serving All trust dual honesty", () => {
+  test("About Clear pricing body coexists with Serving All trust claim", () => {
+    // Clear pricing↔Licensed / Tell Greg↔Serving All duals still pass if Clear
+    // pricing invents Serving All / nationwide voice while Serving All stays
+    // (or reverse: Clear pricing stays while Serving All invents Clear pricing
+    // / clean-job-site phrasing) — About pricing honesty vs mid-page coverage
+    // claim then collapse while Licensed dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /nationwide|national|coast.?to.?coast|Serving All/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Serving All of Southwest Florida");
+    expect(
+      trustClaims.some((claim) =>
+        /Clear pricing|clean job site|hidden fees/i.test(claim)
+      )
+    ).toBe(false);
+
+    const combined = `${pricing.body} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Serving All of Southwest Florida/);
+    expect(pricing.body).not.toMatch(/Serving All of Southwest Florida/);
+  });
+});
+
+describe("Clear pricing ↔ Proudly/footer Serving dual honesty", () => {
+  test("About Clear pricing body coexists with Proudly/footer Serving geo copy", () => {
+    // Clear pricing↔Serving All / Tell Greg↔Proudly/footer duals still pass if
+    // Clear pricing invents Proudly Serving / nationwide voice while
+    // Proudly/footer stay (or reverse: Clear pricing stays while Proudly/footer
+    // invent Clear pricing / clean-job-site phrasing) — About pricing honesty
+    // vs service-area + footer geo then collapse while Serving All dual alone
+    // stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const pricing = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(pricing).toBeTruthy();
+    expect(pricing.title).toBe("Respect for your home & budget");
+    expect(pricing.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(pricing.body).not.toMatch(
+      /Proudly Serving|nationwide|national|coast.?to.?coast/i
+    );
+
+    const proudly = indexHtml.match(
+      /id="service-area"[\s\S]*?<h2>\s*([\s\S]*?)\s*<\/h2>/
+    )?.[1];
+    expect(decodeBasicEntities(proudly).replace(/\s+/g, " ").trim()).toBe(
+      "Proudly Serving Southwest Florida"
+    );
+    expect(decodeBasicEntities(proudly)).not.toMatch(
+      /Clear pricing|clean job site|hidden fees/i
+    );
+
+    for (const html of [indexHtml, contactHtml]) {
+      const footerContact = html.match(
+        /<h4>Contact<\/h4>\s*<ul>([\s\S]*?)<\/ul>/i
+      )?.[1];
+      expect(footerContact).toBeTruthy();
+      const footerItems = [
+        ...footerContact.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi),
+      ].map((match) =>
+        decodeBasicEntities(match[1].replace(/<[^>]+>/g, " "))
+          .replace(/\s+/g, " ")
+          .trim()
+      );
+      expect(footerItems).toContain("Serving Southwest Florida");
+      expect(
+        footerItems.some((item) =>
+          /Clear pricing|clean job site|hidden fees/i.test(item)
+        )
+      ).toBe(false);
+    }
+
+    const combined = `${pricing.body} Proudly Serving Southwest Florida Serving Southwest Florida`;
+    expect(combined).toMatch(/Clear pricing/i);
+    expect(combined).toMatch(/Proudly Serving Southwest Florida/);
+    expect(pricing.body).not.toMatch(
+      /Proudly Serving|Serving Southwest Florida/
+    );
+  });
+});
+
+describe("Direct communication ↔ Careful craftsmanship dual honesty", () => {
+  test("About Direct communication coexists with Careful craftsmanship value", () => {
+    // Clear pricing↔Direct / Clear pricing↔Careful duals still pass if Direct
+    // invents Careful / not-delegated craftsmanship voice while Careful stays
+    // (or reverse: Direct stays while Careful invents Direct / no-middlemen
+    // phrasing) — About Direct honesty vs About craftsmanship then collapse
+    // while Clear pricing duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Direct communication|no middlemen|no runaround/i
+    );
+
+    const combined = `${direct.title} ${direct.body} ${careful.title} ${careful.body}`;
+    expect(combined).toMatch(/Direct communication/);
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Careful, hands-on craftsmanship/
+    );
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Direct communication/
+    );
+  });
+});
+
+describe("Direct communication ↔ Respect for your home dual honesty", () => {
+  test("About Direct communication coexists with Respect title value", () => {
+    // Clear pricing↔Direct (body-only) / Direct↔Careful duals still pass if
+    // Direct invents Respect-for-your-home title voice while Respect stays (or
+    // reverse: Direct stays while Respect invents Direct / no-middlemen
+    // phrasing) — About Direct honesty vs Respect title then collapse while
+    // Clear pricing body dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const direct = items.find((item) =>
+      /Direct communication/i.test(item.title)
+    );
+    expect(direct).toBeTruthy();
+    expect(direct.title).toBe("Direct communication");
+    expect(direct.body).toMatch(/You work with Greg personally/i);
+    expect(direct.body).toMatch(/no middlemen, no runaround/i);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Respect for your home|Clear pricing|clean job site/i
+    );
+
+    const respect = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(`${respect.title} ${respect.body}`).not.toMatch(
+      /Direct communication|no middlemen|no runaround/i
+    );
+
+    const combined = `${direct.title} ${direct.body} ${respect.title} ${respect.body}`;
+    expect(combined).toMatch(/Direct communication/);
+    expect(combined).toMatch(/Respect for your home & budget/);
+    expect(`${direct.title} ${direct.body}`).not.toMatch(
+      /Respect for your home & budget/
+    );
+    expect(`${respect.title} ${respect.body}`).not.toMatch(
+      /Direct communication/
+    );
+  });
+});
+
+describe("Careful craftsmanship ↔ Respect for your home dual honesty", () => {
+  test("About Careful craftsmanship coexists with Respect title value", () => {
+    // Clear pricing↔Careful (body-only) / Direct↔Respect duals still pass if
+    // Careful invents Respect-for-your-home title voice while Respect stays
+    // (or reverse: Careful stays while Respect invents Careful /
+    // not-delegated phrasing) — About craftsmanship vs Respect title then
+    // collapse while Clear pricing body dual alone stays green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Respect for your home|Clear pricing|clean job site/i
+    );
+
+    const respect = items.find((item) =>
+      /Respect for your home/i.test(item.title)
+    );
+    expect(respect).toBeTruthy();
+    expect(respect.title).toBe("Respect for your home & budget");
+    expect(respect.body).toMatch(/Clear pricing and a clean job site/i);
+    expect(`${respect.title} ${respect.body}`).not.toMatch(
+      /Careful|hands-on craftsmanship|done personally|not delegated/i
+    );
+
+    const combined = `${careful.title} ${careful.body} ${respect.title} ${respect.body}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/);
+    expect(combined).toMatch(/Respect for your home & budget/);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Respect for your home & budget/
+    );
+    expect(`${respect.title} ${respect.body}`).not.toMatch(
+      /Careful, hands-on craftsmanship/
+    );
+  });
+});
+
+describe("Careful craftsmanship ↔ Prompt Reliable Scheduling dual honesty", () => {
+  test("About Careful craftsmanship coexists with Prompt scheduling trust", () => {
+    // Clear pricing↔Careful / Clear pricing↔Prompt duals still pass if Careful
+    // invents Prompt / 24-7 scheduling voice while Prompt stays (or reverse:
+    // Careful stays while Prompt invents Careful / not-delegated phrasing) —
+    // About craftsmanship vs mid-page scheduling trust then collapse while
+    // Clear pricing duals alone stay green.
+    const valueList = indexHtml.match(/class="value-list"[\s\S]*?<\/ul>/);
+    expect(valueList).toBeTruthy();
+    const items = [
+      ...valueList[0].matchAll(
+        /<strong>\s*([\s\S]*?)\s*<\/strong>\s*<span>\s*([\s\S]*?)\s*<\/span>/g
+      ),
+    ].map((match) => ({
+      title: decodeBasicEntities(match[1]).replace(/\s+/g, " ").trim(),
+      body: decodeBasicEntities(match[2]).replace(/\s+/g, " ").trim(),
+    }));
+    const careful = items.find((item) =>
+      /Careful, hands-on craftsmanship/i.test(item.title)
+    );
+    expect(careful).toBeTruthy();
+    expect(careful.title).toBe("Careful, hands-on craftsmanship");
+    expect(careful.body).toMatch(/Every cut and detail is done personally/i);
+    expect(careful.body).toMatch(/not delegated/i);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Prompt|Reliable Scheduling|24\s*\/?\s*7/i
+    );
+
+    const trustClaims = collectMatches(
+      indexHtml,
+      /class="trust-item"[^>]*>[\s\S]*?<\/svg>\s*([\s\S]*?)\s*<\/div>/g
+    ).map((raw) =>
+      decodeBasicEntities(raw.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+    );
+    expect(trustClaims).toContain("Prompt, Reliable Scheduling");
+    expect(
+      trustClaims.some((claim) =>
+        /Careful|hands-on craftsmanship|done personally|not delegated/i.test(
+          claim
+        )
+      )
+    ).toBe(false);
+
+    const combined = `${careful.title} ${careful.body} ${trustClaims.join(" ")}`;
+    expect(combined).toMatch(/Careful, hands-on craftsmanship/);
+    expect(combined).toMatch(/Prompt, Reliable Scheduling/);
+    expect(`${careful.title} ${careful.body}`).not.toMatch(
+      /Prompt, Reliable Scheduling/
+    );
+  });
+});
